@@ -2,8 +2,8 @@
 
 For the practice Next button, run `node tests/practice-next-browser.test.cjs`
 with the local server running. It uses disposable accounts and mocked cloud
-saves to check unanswered skips in completed Japanese Listening,
-incorrect/correct/assisted responses,
+saves to check answer-gated progression on phones and computers, distinct
+Hiragana Listening clues, and incorrect/correct/assisted responses,
 saved-question recovery, Korean/Spanish practice, protected review flows,
 and phone layouts. Set `PRACTICE_NEXT_TEST_URL` to verify a deployed build.
 

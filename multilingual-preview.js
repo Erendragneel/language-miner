@@ -685,25 +685,30 @@
     for(const item of shuffled(FOUNDATION_CONCEPTS)){const value=item.forms[learning];if(!options.includes(value))options.push(value);if(options.length===4)break;}
     return {concept,answer,meaning,options:shuffled(options)};
   }
-  function chooseCoursePracticeItem(items,section,previous){
-    const fresh=items.filter(item=>(item.id??item.symbol)!==previous),pool=fresh.length?fresh:items;if(!pool.length)return null;
+  function chooseCoursePracticeItem(items,section,previous,spokenOf){
+    const previousId=previous?.item?.id??previous?.unit?.symbol;
+    const normalize=text=>String(text||'').normalize('NFKC').replace(/\s+/g,' ').trim();
+    const lastClue=spokenOf&&normalize(previous?.spoken);
+    const differentClues=lastClue?items.filter(item=>normalize(spokenOf(item))!==lastClue):[];
+    const fresh=items.filter(item=>(item.id??item.symbol)!==previousId);
+    const pool=differentClues.length?differentClues:fresh.length?fresh:items;if(!pool.length)return null;
     if(typeof state!=='object'||!state.smartReview)return shuffled(pool)[0];
     const stats=languageProgress().itemPracticeStats||{},weighted=pool.map(item=>{const record=stats[courseMasteryId(section,item)]||{},attempts=Number(record.attempts)||0,correct=Number(record.correct)||0;return {item,weight:attempts?Math.max(2,70-correct/attempts*55+Math.max(0,4-attempts)*8):110};});
     let roll=Math.random()*weighted.reduce((sum,row)=>sum+row.weight,0);for(const row of weighted){roll-=row.weight;if(roll<=0)return row.item;}return weighted[0].item;
   }
-  function makeAlphabetQuestion(lesson=selectedCourseLesson){
-    const system=ALPHABET_SYSTEMS[learning],lessonUnits=courseSectionLessons('alphabet',selectedCourseMine)[Number(lesson)]||system.units,previous=activePreviewQuestion?.unit?.symbol,progress=languageProgress(),listening=window.LanguageMinerPracticeModes?.current()==='listening',units=listening?lessonUnits.filter(unit=>targetVoiceAvailability(unit.spoken).status==='ready'):lessonUnits;
+  function makeAlphabetQuestion(lesson,previous){
+    const system=ALPHABET_SYSTEMS[learning],lessonUnits=courseSectionLessons('alphabet',selectedCourseMine)[Number(lesson)]||system.units,listening=window.LanguageMinerPracticeModes?.current()==='listening',units=listening?lessonUnits.filter(unit=>targetVoiceAvailability(unit.spoken).status==='ready'):lessonUnits;
     if(!units.length)return {mode:'alphabet',sourceSection:'alphabet',audioUnavailable:listening,learningLanguage:learning,knownLanguage:known,answer:null,options:[]};
-    const optionLimit=4,unit=chooseCoursePracticeItem(units,'alphabet',previous)||units[0],options=[unit.symbol],voiceAvailability=targetVoiceAvailability(unit.spoken),audioReady=voiceAvailability.status==='ready';
+    const optionLimit=4,unit=chooseCoursePracticeItem(units,'alphabet',previous,listening?unit=>unit.spoken:null)||units[0],options=[unit.symbol],voiceAvailability=targetVoiceAvailability(unit.spoken),audioReady=voiceAvailability.status==='ready';
     for(const item of shuffled(units.length>=optionLimit?units:system.units)){if(!options.includes(item.symbol))options.push(item.symbol);if(options.length===optionLimit)break;}
     return {mode:'alphabet',sourceSection:'alphabet',learningLanguage:learning,knownLanguage:known,promptKind:audioReady?'audio-recognition':'visual-recognition',voiceStatus:voiceAvailability.status,item:unit,unit,answer:unit.symbol,label:unit.name,spoken:unit.spoken,options:shuffled(options)};
   }
-  function makeMeaningQuestion(section,lesson=selectedCourseLesson){
+  function makeMeaningQuestion(section,lesson,previous){
     const sourceSection=section==='boss'?shuffled(['vocabulary','grammar','sentences'])[0]:section;
-    const lessons=courseSectionLessons(sourceSection,selectedCourseMine),items=section==='boss'?lessons.flat():lessons[Number(lesson)]||[],previous=activePreviewQuestion?.item?.id;
+    const lessons=courseSectionLessons(sourceSection,selectedCourseMine),items=section==='boss'?lessons.flat():lessons[Number(lesson)]||[];
     const mode=window.LanguageMinerPracticeModes?.current(),pictured=mode==='picture'?items.filter(item=>window.LanguageMinerPictures?.imageFor(item,{language:learning})):[],practiceItems=mode==='listening'?items.filter(item=>targetVoiceAvailability(item.forms?.[learning]).status==='ready'):pictured.length?pictured:items;
     if(!practiceItems.length)return {mode:section,sourceSection,learningLanguage:learning,knownLanguage:known,audioUnavailable:mode==='listening',answer:null,options:[]};
-    const optionLimit=4,item=chooseCoursePracticeItem(practiceItems,sourceSection,previous)||practiceItems[0],answer=item?.forms?.[learning],meaning=item?.forms?.[known],options=[answer];
+    const optionLimit=4,item=chooseCoursePracticeItem(practiceItems,sourceSection,previous,mode==='listening'?item=>item.forms?.[learning]:null)||practiceItems[0],answer=item?.forms?.[learning],meaning=item?.forms?.[known],options=[answer];
     for(const candidate of shuffled(items)){const value=candidate.forms?.[learning];if(value&&!options.includes(value))options.push(value);if(options.length===optionLimit)break;}
     if(options.length<optionLimit){for(const candidate of shuffled(lessons.flat())){const value=candidate.forms?.[learning];if(value&&!options.includes(value))options.push(value);if(options.length===optionLimit)break;}}
     return {mode:section,sourceSection,learningLanguage:learning,knownLanguage:known,item,answer,meaning,label:meaning,spoken:answer,options:shuffled(options)};
@@ -910,12 +915,12 @@
   function enqueueCurrentCourseQuestion(question=activePreviewQuestion){
     if(!question?.answer)return false;const itemId=question.item?.id??question.unit?.symbol??question.id??question.answer,id=`multilingual:${learning}:${selectedCourseMine}:${question.sourceSection||question.mode}:${itemId}:${known}`;return window.japaneseMinerSmartReview?.enqueue?.({id,stage:selectedCourseMine,learningLanguage:learning,knownLanguage:known,speechLanguage:learning,q:question.meaning||"🔊",displayChallenge:question.meaning||"🔊",prompt:courseQuestionPrompt(question,LANGUAGES[learning]),a:question.answer,opts:question.options,speechText:question.spoken||question.answer})===true;
   }
-  function renderCourseQuestion(section=selectedCourseSection,lesson=selectedCourseLesson){
+  function renderCourseQuestion(section=selectedCourseSection,lesson=selectedCourseLesson,previous=activePreviewQuestion){
     if(window.LanguageMinerAdvancedReading?.status?.().assessing===true)return false;
     if(section!=='boss'&&window.LanguageMinerPracticeModes?.current()==='writing'){window.LanguageMinerPracticeModes.openWriting();return false;}
     if(section!=='boss'&&typeof state==='object'&&Number(state.hearts)<=0&&!state.developerInfiniteHearts){window.setMessage?.(`${ui('practiceHealth')}: 0 ♥`,'wrong');return false;}
     if(fullJapaneseCourse())return;selectedCourseSection=section;selectedCourseLesson=Number(lesson)||0;if(section==='boss'){renderCourseBossArena();return;}
-    const target=LANGUAGES[learning],system=ALPHABET_SYSTEMS[learning],question=section==='alphabet'||(section==='boss'&&selectedCourseMine===0)?makeAlphabetQuestion(section==='boss'?Math.floor(Math.random()*4):selectedCourseLesson):makeMeaningQuestion(section,selectedCourseLesson),area=document.getElementById('challengeArea'),message=document.getElementById('message');
+    const target=LANGUAGES[learning],system=ALPHABET_SYSTEMS[learning],question=section==='alphabet'||(section==='boss'&&selectedCourseMine===0)?makeAlphabetQuestion(section==='boss'?Math.floor(Math.random()*4):selectedCourseLesson,previous):makeMeaningQuestion(section,selectedCourseLesson,previous),area=document.getElementById('challengeArea'),message=document.getElementById('message');
     if(section==='boss')question.mode='boss';
     window.LanguageMinerVocabulary?.refreshMultilingual(question,learning,known,meaning=>(QUESTION_PROMPTS[known]||QUESTION_PROMPTS.en)(meaning,targetName()));activePreviewQuestion=question;if(!area)return;if(!question?.answer){activePreviewQuestion=null;area.innerHTML=question?.audioUnavailable?'<section class="lm-course-question" role="status">No playable audio clue is available in this lesson. Continue with Reading practice.<br><button id="lmCourseReadingFallback" type="button">Switch to Reading</button></section>':'<p role="status">'+escapeHtml(pendingLessonCopy())+'</p>';document.getElementById('lmCourseReadingFallback')?.addEventListener('click',()=>{window.LanguageMinerPracticeModes?.select('reading');renderFoundationQuestion(section,lesson);});syncMultilingualQuickMineButton();return;}
     state.shieldArmed=false;
@@ -949,7 +954,7 @@
       button.disabled=true;button.classList.add(correct?'correct':'wrong');
       if(correct){buttons.forEach(item=>item.disabled=true);activePreviewQuestion=null;}
       const feedback=document.getElementById('lmCourseFeedback');
-      if(feedback){feedback.className=`lm-course-feedback ${correct?'correct':'wrong'}`;feedback.innerHTML=`${question.assistedPractice?'Assisted practice: no recall accuracy, mastery, XP, rewards or heart loss. ':''}${correct?'Practiced! Your first answer remains recorded. No extra rewards or heart loss.':`Try again. The answer is ${escapeHtml(question.answer)}. This retry does not affect your accuracy or hearts.`}${window.LanguageMinerExplanation?.markup?.(question,selected,correct)||""}<div class="lm-course-answer-actions"><button id="lmNextCourseQuestion" class="lm-next-course-question" type="button">${escapeHtml(ui('nextQuestion'))}</button></div>`;document.getElementById('lmNextCourseQuestion')?.addEventListener('click',advanceCourseQuestion);}
+      if(feedback){feedback.className=`lm-course-feedback ${correct?'correct':'wrong'}`;feedback.innerHTML=`${question.assistedPractice?'Assisted practice: no recall accuracy, mastery, XP, rewards or heart loss. ':''}${correct?'Practiced! Your first answer remains recorded. No extra rewards or heart loss.':`Try again. The answer is ${escapeHtml(question.answer)}. This retry does not affect your accuracy or hearts.`}${window.LanguageMinerExplanation?.markup?.(question,selected,correct)||""}<div class="lm-course-answer-actions"><button id="lmNextCourseQuestion" class="lm-next-course-question" type="button">${escapeHtml(ui('nextQuestion'))}</button></div>`;document.getElementById('lmNextCourseQuestion')?.addEventListener('click',()=>advanceCourseQuestion(question));}
       if(question.assistedPractice)save();
       syncMultilingualQuickMineButton();return;
     }
@@ -960,10 +965,10 @@
     const feedback=document.getElementById('lmCourseFeedback'),alphabetAnswer=question.mode==='alphabet'?`${question.answer} — ${question.label}`:question.answer,lessons=courseSectionLessons(selectedCourseSection,selectedCourseMine),nextLesson=selectedCourseLesson+1,nextLessonReady=Boolean(lessons[nextLesson])&&courseLessonUnlocked(selectedCourseSection,nextLesson,selectedCourseMine),answerCopy=correct?`✓ ${escapeHtml(ui('correct'))} — <strong>${escapeHtml(alphabetAnswer)}</strong>${economy?.treasureAmount?`<span class="lm-inline-reward">🪙 +${Number(economy.treasureAmount).toLocaleString()} Nuggets</span>`:''}`:escapeHtml(ui('notQuite',{answer:alphabetAnswer}));if(feedback){feedback.className=`lm-course-feedback ${correct?'correct':'wrong'}`;feedback.innerHTML=`${answerCopy}${window.LanguageMinerExplanation?.markup?.(question,selected,correct)||""}<div class="lm-course-answer-actions"><button id="lmNextCourseQuestion" class="lm-next-course-question" type="button">${escapeHtml(ui('nextQuestion'))}</button>${nextLessonReady?`<button id="lmContinueCourseLesson" class="lm-continue-course-lesson" type="button">${escapeHtml(ui('continueLesson',{lesson:nextLesson+1}))}</button>`:''}</div>`;}
     if(correct)activePreviewQuestion=null;
     else{question.practiceFirstAnswer={correct:false,selected};buttons.forEach(item=>{item.disabled=item===button;item.classList.remove('correct');});if(feedback)feedback.insertAdjacentHTML('afterbegin','<p>Your first answer is recorded. Try again for practice with no extra heart loss.</p>');}
-    document.getElementById('lmNextCourseQuestion')?.addEventListener('click',advanceCourseQuestion);document.getElementById('lmContinueCourseLesson')?.addEventListener('click',()=>startCourseLesson(selectedCourseSection,nextLesson,selectedCourseMine));syncMultilingualQuickMineButton();if(targetVoiceAvailability().status==='ready')speakTarget(question.spoken||question.answer);
+    document.getElementById('lmNextCourseQuestion')?.addEventListener('click',()=>advanceCourseQuestion(question));document.getElementById('lmContinueCourseLesson')?.addEventListener('click',()=>startCourseLesson(selectedCourseSection,nextLesson,selectedCourseMine));syncMultilingualQuickMineButton();if(targetVoiceAvailability().status==='ready')speakTarget(question.spoken||question.answer);
   }
-  function advanceCourseQuestion(){
-    renderCourseQuestion(selectedCourseSection,selectedCourseLesson);
+  function advanceCourseQuestion(previous){
+    renderCourseQuestion(selectedCourseSection,selectedCourseLesson,previous);
   }
   // The same source lesson supplies both the ungraded study cards and practice.
   const COURSE_STUDY_COPY={

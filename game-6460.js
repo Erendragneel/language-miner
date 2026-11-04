@@ -1952,14 +1952,15 @@ function quickMineAction(){
   if(target) setTimeout(()=>target.scrollIntoView({behavior:"smooth",block:"center"}),60);
 }
 
-function listeningQuestionEligible(question){
-  if(!question||typeof question!=='object')return false;
+function listeningQuestionEligible(question){return Boolean(playableListeningClue(question));}
+function playableListeningClue(question){
+  if(!question||typeof question!=='object')return '';
   const candidate={...question,...question.pictureOriginalQuestion,opts:[...(question.pictureOriginalQuestion?.opts||question.opts||[])]};
   window.LanguageMinerVocabulary?.refreshJapanese(candidate);
   const text=japaneseSpeechText(candidate);
-  if(!text||candidate.silentTesting||candidate.smartReview||candidate.dailyRefresher)return false;
-  if(window.LanguageMinerSpeech?.availability?.(candidate.speechLanguage||candidate.learningLanguage||'ja',text)?.status==='missing')return false;
-  return true;
+  if(!text||candidate.silentTesting||candidate.smartReview||candidate.dailyRefresher)return '';
+  if(window.LanguageMinerSpeech?.availability?.(candidate.speechLanguage||candidate.learningLanguage||'ja',text)?.status==='missing')return '';
+  return text.normalize('NFKC').replace(/\s+/g,' ').trim();
 }
 function mine(){
   if(window.LanguageMinerPracticeModes?.current()==='writing'){window.LanguageMinerPracticeModes.openWriting();return;}
@@ -2000,8 +2001,14 @@ function mine(){
     return;
   }
   if(window.LanguageMinerPracticeModes?.current()==='picture'){const pictured=pool.filter(q=>window.LanguageMinerPictures?.questionArt(q,q.learningLanguage||'ja'));if(pictured.length)pool=pictured;}
+  const differentClues=[];
   if(window.LanguageMinerPracticeModes?.current()==='listening'){
-    pool=pool.filter(listeningQuestionEligible);
+    const previousClue=playableListeningClue(state.active);
+    pool=pool.filter(question=>{
+      const clue=playableListeningClue(question);
+      if(clue&&clue!==previousClue)differentClues.push(question);
+      return Boolean(clue);
+    });
     if(!pool.length){
       state.active=null;state.answered=false;window.LanguageMinerSpeech?.cancel();
       const area=document.getElementById('challengeArea');
@@ -2011,10 +2018,10 @@ function mine(){
   }
   const recent=new Set(state.recentQuestionIds||[]);
   const previousId=state.active?.id;
-  let candidates=pool.filter(q=>q.id!==previousId&&!recent.has(q.id));
-  if(!candidates.length) candidates=pool.filter(q=>q.id!==previousId);
-  if(!candidates.length) candidates=pool;
-  let q=chooseQuestion(candidates);
+  const alternatives=differentClues.length?differentClues:pool.filter(q=>q.id!==previousId);
+  const available=alternatives.length?alternatives:pool;
+  const candidates=available.filter(q=>!recent.has(q.id));
+  let q=chooseQuestion(candidates.length?candidates:available);
   if(idx===0||idx===1)q=prepareKanaFamilyQuestion(q,currentKanaFamily(idx));
   state.recentQuestionIds=[...(state.recentQuestionIds||[]),q.id].slice(-Math.min(20,Math.max(5,pool.length-1)));
   q={...q};

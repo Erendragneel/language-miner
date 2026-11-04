@@ -47,7 +47,7 @@ const gameState = {
   },
 };
 
-async function tapTarget(page, selector, phase, { minimumHeight = 0 } = {}) {
+async function tapTarget(page, selector, phase, { minimumHeight = 0, disabled = false } = {}) {
   // Reading rectangles and calling touchscreen.tap() never scrolls the page.
   // Locator.tap() would scroll first and mask the original footer overlap.
   const target = await page.evaluate(({ selector, navigationSelector }) => {
@@ -72,7 +72,7 @@ async function tapTarget(page, selector, phase, { minimumHeight = 0 } = {}) {
   }, { selector, navigationSelector });
   assert(target, `${phase} has ${selector}`);
   const evidence = `${phase} (${selector}): ${JSON.stringify(target)}`;
-  assert.equal(target.disabled, false, evidence);
+  assert.equal(target.disabled, disabled, evidence);
   assert(target.rect.height >= minimumHeight, evidence);
   assert(target.rect.left >= 0 && target.rect.right <= target.viewportWidth + 1, evidence);
   assert(target.rect.top >= 0 && target.rect.bottom <= target.viewportHeight + 1, evidence);
@@ -80,8 +80,8 @@ async function tapTarget(page, selector, phase, { minimumHeight = 0 } = {}) {
   return { ...target, center: target.points[1] };
 }
 
-async function nextTarget(page, phase, expectedArt) {
-  const target = await tapTarget(page, nextSelector, phase, { minimumHeight: 44 });
+async function nextTarget(page, phase, expectedArt, { disabled = false } = {}) {
+  const target = await tapTarget(page, nextSelector, phase, { minimumHeight: 44, disabled });
   assert(target.center.y < target.navigationTop, `${phase} leaves the gemstone tap target above navigation`);
   assert.equal((await page.locator('#quickMineLabel').innerText()).trim(), 'Next');
   const art = await page.locator(`${nextSelector}[data-gem="Sapphire"] svg.question-gem-art`).evaluate(svg => svg.outerHTML);
@@ -114,10 +114,36 @@ async function resources(page) {
   }));
 }
 
-async function advance(page, target, previousId) {
-  const before = await resources(page);
+async function currentQuestion(page) {
+  return page.evaluate(() => {
+    const question = state.active;
+    return {
+      id: question?.id,
+      clue: japaneseSpeechText(question),
+      choices: [...document.querySelectorAll('#answers>button')].map(button => button.textContent),
+      answered: state.answered,
+      firstAnswer: question?.practiceFirstAnswer,
+    };
+  });
+}
+
+async function assertUnansweredTapsKeepQuestion(page, target) {
+  const before = await currentQuestion(page);
+  const economy = await resources(page);
   await touch(page, target);
-  await page.waitForFunction(previousId => state.active?.id && state.active.id !== previousId, previousId);
+  await touch(page, target);
+  assert.deepEqual(await currentQuestion(page), before, 'Tapping the disabled gem cannot swap the clue or shuffle the choices');
+  assert.deepEqual(await resources(page), economy, 'Tapping the disabled gem cannot affect practice progress');
+}
+
+async function advance(page, target, previous) {
+  const before = await resources(page);
+  await page.evaluate(() => { window.practiceNextTouch = null; });
+  await touch(page, target);
+  await page.waitForFunction(previousId => state.active?.id && state.active.id !== previousId, previous.id);
+  const question = await currentQuestion(page);
+  assert(question.clue, 'The next Listening question has a playable clue');
+  assert.notEqual(question.clue, previous.clue, 'Next changes the spoken clue itself, not merely a source ID or the choice order');
   assert.deepEqual(await resources(page), before, 'Advancing does not record or rescore a response');
   assert.equal(await page.evaluate(() => window.practiceNextTouch), 'touch', 'Next received a trusted touch click');
   await waitForAutomaticScroll(page);
@@ -139,16 +165,14 @@ async function exercise(page, label) {
   await page.locator('#answers>button').first().waitFor();
   assert(await page.locator('.practice-listen').isVisible());
   await waitForAutomaticScroll(page);
-  const afterStart = await nextTarget(page, 'After the first question auto-scroll', idle.art);
+  const afterStart = await nextTarget(page, 'Unanswered first question', idle.art, { disabled: true });
   const answerReachable = await page.evaluate(() => [...document.querySelectorAll('#answers>button')].some(button => {
     const rect = button.getBoundingClientRect();
     return !button.disabled && button.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));
   }));
   assert(answerReachable, 'An answer remains separately touchable with the gemstone visible');
-  const firstId = await page.evaluate(() => state.active.id);
   await page.screenshot({ path: path.join(output, `${label}-after-start.png`), scale: 'css' });
-  await advance(page, afterStart, firstId);
-  await nextTarget(page, 'After skipping an unanswered question', idle.art);
+  await assertUnansweredTapsKeepQuestion(page, afterStart);
 
   const wrongIndex = await page.evaluate(() => [...document.querySelectorAll('#answers>button')]
     .findIndex(button => button.textContent.trim() !== String(state.active.a).trim()));
@@ -171,9 +195,10 @@ async function exercise(page, label) {
   assert(reward.bottom <= gem.top || reward.top >= gem.bottom || reward.left >= gem.right || reward.right <= gem.left,
     'The heart reward and the gemstone have separate touch areas');
   await page.screenshot({ path: path.join(output, `${label}-after-wrong.png`), scale: 'css' });
-  const wrongId = await page.evaluate(() => state.active.id);
-  await advance(page, afterWrong, wrongId);
-  await nextTarget(page, 'After continuing from feedback', idle.art);
+  const answered = await currentQuestion(page);
+  await advance(page, afterWrong, answered);
+  const unanswered = await nextTarget(page, 'After continuing to the next unanswered question', idle.art, { disabled: true });
+  await assertUnansweredTapsKeepQuestion(page, unanswered);
 
   for (const item of ['notebook', 'explore', 'progress', 'menu']) {
     await tapTarget(page, `${navigationSelector} [data-adventure="${item}"]`, 'Bottom navigation');
@@ -182,7 +207,7 @@ async function exercise(page, label) {
   await page.locator('#gameMenuOverlay.open').waitFor();
   await touch(page, await tapTarget(page, '#closeGameMenuBtn', 'Close the game menu'));
   await page.locator('#gameMenuOverlay.open').waitFor({ state: 'hidden' });
-  await nextTarget(page, 'After closing the game menu', idle.art);
+  await nextTarget(page, 'After closing the game menu', idle.art, { disabled: true });
   // The SVG is compared in the browser cases, without copying it to reports.
   delete afterStart.art;
   delete afterWrong.art;
@@ -215,9 +240,23 @@ async function exerciseKorean(page, label) {
   await page.locator('#lmCourseLessonStudy [data-lm-study-action="skip"]').tap();
   await page.locator('[data-lm-course-answer]').first().waitFor();
   await waitForAutomaticScroll(page);
-  const gem = await nextTarget(page, 'Korean ordinary practice', idle.art);
+  const waitingGem = await nextTarget(page, 'Unanswered Korean practice', idle.art, { disabled: true });
   const previousSymbol = await page.evaluate(() => LanguageMinerCourseGameplay.status().question?.unit?.symbol);
   assert(previousSymbol, 'The adapter presents a Korean alphabet question');
+  const choices = await page.locator('[data-lm-course-answer]').allTextContents();
+  const beforeAnswer = await koreanProgress(page);
+  await touch(page, waitingGem);
+  await touch(page, waitingGem);
+  assert.equal(await page.evaluate(() => LanguageMinerCourseGameplay.status().question?.unit?.symbol), previousSymbol);
+  assert.deepEqual(await page.locator('[data-lm-course-answer]').allTextContents(), choices);
+  assert.deepEqual(await koreanProgress(page), beforeAnswer);
+
+  const wrongIndex = await page.evaluate(() => [...document.querySelectorAll('[data-lm-course-answer]')]
+    .findIndex(button => button.dataset.lmCourseAnswer !== LanguageMinerCourseGameplay.status().question?.answer));
+  assert(wrongIndex >= 0, 'The adapter question offers an incorrect answer');
+  await page.locator('[data-lm-course-answer]').nth(wrongIndex).tap();
+  await page.waitForFunction(() => LanguageMinerCourseGameplay.status().question?.practiceFirstAnswer?.correct === false);
+  const gem = await nextTarget(page, 'Korean practice after answering', idle.art);
   const scores = await koreanProgress(page);
   const before = await resources(page);
   await touch(page, gem);
@@ -225,10 +264,10 @@ async function exerciseKorean(page, label) {
     const current = LanguageMinerCourseGameplay.status().question?.unit?.symbol;
     return current && current !== symbol;
   }, previousSymbol);
-  assert.deepEqual(await koreanProgress(page), scores, 'The adapter records no answer when the gem skips');
+  assert.deepEqual(await koreanProgress(page), scores, 'The adapter does not record another answer when Next advances');
   assert.deepEqual(await resources(page), before, 'The adapter gem leaves ordinary resources intact');
   await waitForAutomaticScroll(page);
-  await nextTarget(page, 'After skipping a Korean question', idle.art);
+  await nextTarget(page, 'The next Korean question awaits a response', idle.art, { disabled: true });
   await page.screenshot({ path: path.join(output, `${label}-after-next.png`), scale: 'css' });
   return { build, gem: 'Sapphire' };
 }

@@ -53,7 +53,7 @@ const multilingualHandler = [
   line('multilingual-preview.js', '  function languageProgress(){'),
   line('multilingual-preview.js', '  function saveLanguageProgress(progress){'),
   between('multilingual-preview.js', '  function recordCourseSectionAnswer(', '  function updateFoundationProgress(){'),
-  between('multilingual-preview.js', '  function answerCourseQuestion(button){', '  function advanceCourseQuestion(){')
+  between('multilingual-preview.js', '  function answerCourseQuestion(button){', '  function advanceCourseQuestion(')
 ].join('\n');
 const nativeStudyViews=[
   line('game-6460.js','function v3Esc(s){'),

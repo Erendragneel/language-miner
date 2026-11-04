@@ -89,7 +89,7 @@ snapshot.opts.push('x');assert.equal(question.options.length,2,'snapshot does no
 // Smart Review weights only this target course's item history; turning it off
 // returns to ordinary random selection rather than always selecting weak items.
 const items=[{id:901},{id:902}];progress.itemPracticeStats={'vocabulary:901':{attempts:10,correct:10},'vocabulary:902':{attempts:10,correct:0}};
-c.Math.random=()=>.4;state.smartReview=true;assert.equal(c.chooseCoursePracticeItem(items,'vocabulary').id,902);state.smartReview=false;assert.equal(c.chooseCoursePracticeItem(items,'vocabulary').id,901);assert.equal(c.chooseCoursePracticeItem(items,'vocabulary',901).id,902);
+c.Math.random=()=>.4;state.smartReview=true;assert.equal(c.chooseCoursePracticeItem(items,'vocabulary').id,902);state.smartReview=false;assert.equal(c.chooseCoursePracticeItem(items,'vocabulary').id,901);assert.equal(c.chooseCoursePracticeItem(items,'vocabulary',{item:{id:901}}).id,902);
 assert.equal(calls.events.length>0,true);
 // Real course synchronization keeps the saved pair during voice discovery and
 // synchronously switches owners before deferred review-session restoration.

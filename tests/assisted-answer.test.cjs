@@ -72,7 +72,7 @@ const multilingualCode = [
   declarationLine('multilingual-preview.js', '  function languageProgress(){'),
   declarationLine('multilingual-preview.js', '  function saveLanguageProgress(progress){'),
   section('multilingual-preview.js', '  function recordCourseSectionAnswer(', '  function updateFoundationProgress(){'),
-  section('multilingual-preview.js', '  function answerCourseQuestion(button){', '  function advanceCourseQuestion(){')
+  section('multilingual-preview.js', '  function answerCourseQuestion(button){', '  function advanceCourseQuestion(')
 ].join('\n');
 
 const noop = () => {};

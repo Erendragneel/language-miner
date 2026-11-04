@@ -96,6 +96,17 @@ function fixture({mode='listening',availability='ready',questions=[valid],audio=
 let checks=0;
 function check(name,fn){fn();checks++;console.log(`PASS ${name}`);}
 
+check('Listening prefers a different spoken clue even when duplicate IDs and recent history compete',()=>{
+  const duplicate={...valid,id:'water-duplicate',speechText:'みず '};
+  const fire={...valid,id:'fire',q:'火',speechText:'ひ',a:'fire'};
+  const f=fixture({questions:[valid,duplicate,fire]});
+  f.state.active=structuredClone(valid);
+  f.state.recentQuestionIds=['water','fire'];
+  f.mine();
+  assert.equal(f.state.active.id,'fire','A fresh ID with the same clue is not a new Listening question');
+  f.panel().replay.onclick();
+  assert.deepEqual(f.calls.replays,[{text:'ひ',tag:'ja'}],'The actual replay receives the new clue');
+});
 check('eligibility retains real clues, rejects empty and reverse prompts, and waits for loading voices',()=>{
   const f=fixture();assert.equal(f.eligible(valid),true);assert.equal(f.eligible(empty),false);assert.equal(f.eligible(reverse),false);
   f.context.availabilityStatus='missing';assert.equal(f.eligible(valid),false);
