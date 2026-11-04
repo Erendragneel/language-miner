@@ -1124,7 +1124,7 @@
   }
   function handleCourseControls(event){
     if(fullJapaneseCourse()||overlay?.classList.contains('open'))return;
-    const replayAudio=event.target.closest?.('#lmSpeakQuestion'),reviewAnswer=event.target.closest?.('[data-lm-review-answer]'),reviewAction=event.target.closest?.('[data-lm-review-action]'),reviewCheckpoint=event.target.closest?.('[data-lm-review-section]'),bossAction=event.target.closest?.('[data-lm-boss-action]'),expeditionTab=event.target.closest?.('[data-v5tab="map"]'),mineToggle=event.target.closest?.('[data-lm-mine-toggle]'),courseLesson=event.target.closest?.('[data-lm-course-section]'),rock=event.target.closest?.('#rock'),quick=event.target.closest?.('#quickMineBtn'),voiceTest=event.target.closest?.('#testVoiceBtn');
+    const replayAudio=event.target.closest?.('#lmSpeakQuestion'),reviewAnswer=event.target.closest?.('[data-lm-review-answer]'),reviewAction=event.target.closest?.('[data-lm-review-action]'),reviewCheckpoint=event.target.closest?.('[data-lm-review-section]'),bossAction=event.target.closest?.('[data-lm-boss-action]'),expeditionTab=event.target.closest?.('[data-v5tab="map"]'),mineToggle=event.target.closest?.('[data-lm-mine-toggle]'),courseLesson=event.target.closest?.('[data-lm-course-section]'),rock=event.target.closest?.('#rock'),quick=event.target.closest?.('#quickMineBtn:not([data-lm-practice-next])'),voiceTest=event.target.closest?.('#testVoiceBtn');
     const courseEntry=event.target.closest?.('#openAcademyBtn,#enterN5MineBtn,[data-menu-action="course"]'),legacyNext=event.target.closest?.('#nextBtn');
     const studyAction=event.target.closest?.('[data-lm-study-action]');
     if(studyAction){event.preventDefault();event.stopImmediatePropagation();handleCourseStudyAction(studyAction);return;}

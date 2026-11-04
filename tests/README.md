@@ -7,6 +7,10 @@ incorrect/correct/assisted responses,
 saved-question recovery, Korean/Spanish practice, protected review flows,
 and phone layouts. Set `PRACTICE_NEXT_TEST_URL` to verify a deployed build.
 
+Run `node tests/practice-next-mobile-touch.test.cjs` to test the separate
+gemstone Next button using touch input and phone-sized screens. Set
+`PRACTICE_TOUCH_TEST_URL` to your local server or the deployed game.
+
 For connected reading and ordered writing across all 17 courses, run:
 
 `node scripts/build-advanced-reading.cjs --check`

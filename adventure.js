@@ -1,6 +1,6 @@
 
 (()=>{
- const actions={stories:()=>window.LanguageMinerStories?.open(),character:()=>document.getElementById('headerCharacterAvatar')?.click(),learn:()=>{document.getElementById('quickMineBtn')?.click();},explore:()=>window.openJapaneseMinerV5?.('map'),progress:()=>window.openLanguageMinerMyProgress?.(),notebook:()=>window.openJapaneseMinerNotebook?.(),family:()=>window.LanguageMinerParentTeacher?.open(),settings:()=>window.openJapaneseMinerSettings?.(),menu:()=>document.getElementById('gameMenuBtn').click(),account:()=>window.openLanguageMinerAccountSupport?.(),logout:()=>document.getElementById('logoutBtn')?.click(),admin:()=>document.getElementById('developerBtn')?.click(),guide:()=>document.getElementById('v6CoachButton')?.click()};
+ const actions={stories:()=>window.LanguageMinerStories?.open(),character:()=>document.getElementById('headerCharacterAvatar')?.click(),learn:returnToPractice,explore:()=>window.openJapaneseMinerV5?.('map'),progress:()=>window.openLanguageMinerMyProgress?.(),notebook:()=>window.openJapaneseMinerNotebook?.(),family:()=>window.LanguageMinerParentTeacher?.open(),settings:()=>window.openJapaneseMinerSettings?.(),menu:()=>document.getElementById('gameMenuBtn').click(),account:()=>window.openLanguageMinerAccountSupport?.(),logout:()=>document.getElementById('logoutBtn')?.click(),admin:()=>document.getElementById('developerBtn')?.click(),guide:()=>document.getElementById('v6CoachButton')?.click()};
  const iconPaths={
   learn:'<path d="M2 4.5C5.5 3 8.5 3.5 11 5v15c-2.5-1.5-5.5-2-9-.5V4.5Zm20 0c-3.5-1.5-6.5-1-9 .5v15c2.5-1.5 5.5-2 9-.5V4.5Z"/>',
   explore:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16.8 7.2-2.6 7-7 2.6 2.6-7Z"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4" fill="none" stroke="currentColor" stroke-width="1.7"/>',
@@ -36,6 +36,8 @@
   uk:['Далі','Наступне повторення']
  };
  const reviewContinueCopy={en:'Choose the correct answer to continue.',ja:'正しい答えを選ぶと次へ進めます。',ko:'정답을 선택하면 다음으로 갈 수 있어요.',zh:'选择正确答案后即可继续。',es:'Elige la respuesta correcta para continuar.',fr:'Choisissez la bonne réponse pour continuer.',de:'Wähle die richtige Antwort, um fortzufahren.',it:'Scegli la risposta corretta per continuare.',pt:'Escolha a resposta correta para continuar.',ru:'Выберите правильный ответ, чтобы продолжить.',vi:'Chọn đáp án đúng để tiếp tục.',th:'เลือกคำตอบที่ถูกต้องเพื่อไปต่อ',tr:'Devam etmek için doğru yanıtı seç.',id:'Pilih jawaban yang benar untuk melanjutkan.',pl:'Wybierz poprawną odpowiedź, aby kontynuować.',el:'Επιλέξτε τη σωστή απάντηση για να συνεχίσετε.',uk:'Виберіть правильну відповідь, щоб продовжити.'};
+ const gemNext=document.getElementById('quickMineBtn'),gemLabel=document.getElementById('quickMineLabel');
+ gemNext.setAttribute('data-lm-practice-next','');gemNext.setAttribute('data-lm-no-interface-translate','');
  const next=document.createElement('button');next.id='adventureContinue';next.type='button';next.setAttribute('data-lm-no-interface-translate','');
  const nextHint=document.createElement('p');nextHint.id='adventureContinueHint';nextHint.setAttribute('data-lm-no-interface-translate','');
  document.querySelector('#challengeArea').parentElement.append(next,nextHint);
@@ -47,15 +49,24 @@
  }
  function updateContinue(){
   const profile=window.japaneseMinerActiveProfile?.(),status=continueState(),known=window.LanguageMinerI18n?.getContext?.().known||'en',copy=continueCopy[known]||continueCopy.en,label=copy[status.review?1:0];
-  next.hidden=!profile;next.disabled=status.blocked||status.waiting;
+  next.hidden=!profile;gemNext.disabled=next.disabled=status.blocked||status.waiting;
   if(next.textContent!==label)next.textContent=label;
+  if(gemLabel.textContent!==label)gemLabel.textContent=label;
+  if(gemNext.getAttribute('aria-label')!==label)gemNext.setAttribute('aria-label',label);
+  const gemTitle=gemNext.dataset.gem?gemNext.dataset.gem+' · '+label:label;
+  if(gemNext.title!==gemTitle)gemNext.title=gemTitle;
   nextHint.hidden=!profile||!status.waiting||status.blocked||!!document.getElementById('lmCourseLessonStudy');
   if(nextHint.hidden)next.removeAttribute('aria-describedby');else next.setAttribute('aria-describedby',nextHint.id);
   const hint=reviewContinueCopy[known]||reviewContinueCopy.en;
   if(nextHint.textContent!==hint)nextHint.textContent=hint;
   return status;
  }
- next.onclick=()=>{
+ function returnToPractice(){
+  if(!window.LanguageMinerCourseNavigation?.active())quickMineAction();
+  else if(window.japaneseMinerSmartReview?.status?.().active)window.japaneseMinerSmartReview.next();
+  else window.LanguageMinerCourseCoach.practice();
+ }
+ function advancePractice(){
   const status=updateContinue();if(next.hidden||next.disabled)return;
   const courseNext=document.getElementById('lmNextCourseQuestion');
   if(status.q&&!status.review){
@@ -65,12 +76,13 @@
   }else if(!status.q&&(status.course?.question||courseNext)){
    window.LanguageMinerSpeech?.cancel();
    if(courseNext)courseNext.click();else window.LanguageMinerCourseNavigation.next();
-  }else document.getElementById('quickMineBtn')?.click();
+  }else returnToPractice();
   update();
- };
+ }
+ next.onclick=gemNext.onclick=advancePractice;
  const continueObserver=new MutationObserver(updateContinue);
  continueObserver.observe(document.getElementById('challengeArea'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
- if(document.getElementById('quickMineLabel'))continueObserver.observe(document.getElementById('quickMineLabel'),{childList:true,subtree:true,characterData:true});
+ continueObserver.observe(gemLabel,{childList:true,subtree:true,characterData:true});
  if(document.getElementById('nextBtn'))continueObserver.observe(document.getElementById('nextBtn'),{attributes:true,attributeFilter:['disabled']});
  window.addEventListener('lm-course-context-changed',updateContinue);
  let avatarAppearanceKey="";

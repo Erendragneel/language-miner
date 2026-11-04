@@ -1,6 +1,6 @@
-# Language Miner v6.4.305
+# Language Miner v6.4.306
 
-Current fix: [Next advances regular practice before or after an answer](RELEASE-NOTES-v6.4.305.md).
+Current fix: [The gemstone Next button stays available during practice](RELEASE-NOTES-v6.4.306.md).
 
 Previous lesson update: [advanced reading and ordered writing in all 17 courses](RELEASE-NOTES-v6.4.303.md). See [lesson coverage](ADVANCED-LESSONS.md) for the connected-reading library and current writing inventory.
 
