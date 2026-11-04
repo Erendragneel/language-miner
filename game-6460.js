@@ -2010,7 +2010,9 @@ function mine(){
     }
   }
   const recent=new Set(state.recentQuestionIds||[]);
-  let candidates=pool.filter(q=>!recent.has(q.id));
+  const previousId=state.active?.id;
+  let candidates=pool.filter(q=>q.id!==previousId&&!recent.has(q.id));
+  if(!candidates.length) candidates=pool.filter(q=>q.id!==previousId);
   if(!candidates.length) candidates=pool;
   let q=chooseQuestion(candidates);
   if(idx===0||idx===1)q=prepareKanaFamilyQuestion(q,currentKanaFamily(idx));
@@ -2024,7 +2026,7 @@ function mine(){
   state.shieldArmed=false;
   showQuestion(q);
   setMessage("","");
-  if(state.voiceEnabled&&state.autoSpeak&&(!window.LanguageMinerPracticeModes||window.LanguageMinerPracticeModes.current()==='listening'))setTimeout(()=>speakActiveQuestion(),180);
+  if(state.voiceEnabled&&state.autoSpeak&&(!window.LanguageMinerPracticeModes||window.LanguageMinerPracticeModes.current()==='listening'))setTimeout(()=>{if(state.active===q&&!state.answered)speakActiveQuestion();},180);
   render();
 }
 

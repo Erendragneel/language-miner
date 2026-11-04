@@ -1,6 +1,6 @@
-# Language Miner v6.4.304
+# Language Miner v6.4.305
 
-Current fix: [Next stays visible and advances practice after an answer](RELEASE-NOTES-v6.4.304.md).
+Current fix: [Next advances regular practice before or after an answer](RELEASE-NOTES-v6.4.305.md).
 
 Previous lesson update: [advanced reading and ordered writing in all 17 courses](RELEASE-NOTES-v6.4.303.md). See [lesson coverage](ADVANCED-LESSONS.md) for the connected-reading library and current writing inventory.
 
