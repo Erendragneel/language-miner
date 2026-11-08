@@ -1,6 +1,6 @@
 {
-  "version": "6.4.293",
-  "mediaRevision": "caption-art-r293",
+  "version": "6.4.308",
+  "mediaRevision": "reel-style-r308",
   "durationSeconds": 24,
   "languages": [
     "en",
@@ -29,11 +29,11 @@
   "captionLanguageSource": "known",
   "captionsPerTier": 4,
   "videoReencoded": true,
-  "sourceRecord": "Tier 1 scene 0 (first six seconds) uses authored geometric clothing/color-choice art; remaining 18 seconds are preserved packet-for-packet and pixel-for-pixel. Tier 2/3 video streams remain unchanged. Historical Edge narration stays removed. No TTS/image-generation/provider calls.",
+  "sourceRecord": "Tier 1 opens with the current detailed standing miner and the game’s Frost and Gold pickaxe finishes, rendered in the Tier 2 framing. The final two wallpaper scenes are retained frame-for-frame and packet-for-packet. The caption timing and silent format are preserved.",
   "files": {
     "de/tier-1.mp4": {
-      "bytes": 1005245,
-      "sha256": "c2d8deed2fad6e70f6cfce8183c248f756252c641d5bd6d59ac78c799da38e10"
+      "bytes": 1057920,
+      "sha256": "e66ff3533cc7346936a4be665866f8bd3d4de7c06877438d72542c7becbc2019"
     },
     "de/tier-2.mp4": {
       "bytes": 574800,
@@ -44,8 +44,8 @@
       "sha256": "e17deea6b57daf86779abd9bf396377fc122489e1363600a1ab4fde0a0d73723"
     },
     "el/tier-1.mp4": {
-      "bytes": 1005245,
-      "sha256": "c2d8deed2fad6e70f6cfce8183c248f756252c641d5bd6d59ac78c799da38e10"
+      "bytes": 1057920,
+      "sha256": "e66ff3533cc7346936a4be665866f8bd3d4de7c06877438d72542c7becbc2019"
     },
     "el/tier-2.mp4": {
       "bytes": 574800,
@@ -56,8 +56,8 @@
       "sha256": "e17deea6b57daf86779abd9bf396377fc122489e1363600a1ab4fde0a0d73723"
     },
     "en/tier-1.mp4": {
-      "bytes": 1005245,
-      "sha256": "c2d8deed2fad6e70f6cfce8183c248f756252c641d5bd6d59ac78c799da38e10"
+      "bytes": 1057920,
+      "sha256": "e66ff3533cc7346936a4be665866f8bd3d4de7c06877438d72542c7becbc2019"
     },
     "en/tier-2.mp4": {
       "bytes": 574800,
@@ -68,8 +68,8 @@
       "sha256": "e17deea6b57daf86779abd9bf396377fc122489e1363600a1ab4fde0a0d73723"
     },
     "es/tier-1.mp4": {
-      "bytes": 1005245,
-      "sha256": "c2d8deed2fad6e70f6cfce8183c248f756252c641d5bd6d59ac78c799da38e10"
+      "bytes": 1057920,
+      "sha256": "e66ff3533cc7346936a4be665866f8bd3d4de7c06877438d72542c7becbc2019"
     },
     "es/tier-2.mp4": {
       "bytes": 574800,
@@ -80,8 +80,8 @@
       "sha256": "e17deea6b57daf86779abd9bf396377fc122489e1363600a1ab4fde0a0d73723"
     },
     "fr/tier-1.mp4": {
-      "bytes": 1005245,
-      "sha256": "c2d8deed2fad6e70f6cfce8183c248f756252c641d5bd6d59ac78c799da38e10"
+      "bytes": 1057920,
+      "sha256": "e66ff3533cc7346936a4be665866f8bd3d4de7c06877438d72542c7becbc2019"
     },
     "fr/tier-2.mp4": {
       "bytes": 574800,
@@ -92,8 +92,8 @@
       "sha256": "e17deea6b57daf86779abd9bf396377fc122489e1363600a1ab4fde0a0d73723"
     },
     "id/tier-1.mp4": {
-      "bytes": 1005245,
-      "sha256": "c2d8deed2fad6e70f6cfce8183c248f756252c641d5bd6d59ac78c799da38e10"
+      "bytes": 1057920,
+      "sha256": "e66ff3533cc7346936a4be665866f8bd3d4de7c06877438d72542c7becbc2019"
     },
     "id/tier-2.mp4": {
       "bytes": 574800,
@@ -104,8 +104,8 @@
       "sha256": "e17deea6b57daf86779abd9bf396377fc122489e1363600a1ab4fde0a0d73723"
     },
     "it/tier-1.mp4": {
-      "bytes": 1005245,
-      "sha256": "c2d8deed2fad6e70f6cfce8183c248f756252c641d5bd6d59ac78c799da38e10"
+      "bytes": 1057920,
+      "sha256": "e66ff3533cc7346936a4be665866f8bd3d4de7c06877438d72542c7becbc2019"
     },
     "it/tier-2.mp4": {
       "bytes": 574800,
@@ -116,8 +116,8 @@
       "sha256": "e17deea6b57daf86779abd9bf396377fc122489e1363600a1ab4fde0a0d73723"
     },
     "ja/tier-1.mp4": {
-      "bytes": 1005245,
-      "sha256": "c2d8deed2fad6e70f6cfce8183c248f756252c641d5bd6d59ac78c799da38e10"
+      "bytes": 1057920,
+      "sha256": "e66ff3533cc7346936a4be665866f8bd3d4de7c06877438d72542c7becbc2019"
     },
     "ja/tier-2.mp4": {
       "bytes": 574800,
@@ -128,8 +128,8 @@
       "sha256": "e17deea6b57daf86779abd9bf396377fc122489e1363600a1ab4fde0a0d73723"
     },
     "ko/tier-1.mp4": {
-      "bytes": 1005245,
-      "sha256": "c2d8deed2fad6e70f6cfce8183c248f756252c641d5bd6d59ac78c799da38e10"
+      "bytes": 1057920,
+      "sha256": "e66ff3533cc7346936a4be665866f8bd3d4de7c06877438d72542c7becbc2019"
     },
     "ko/tier-2.mp4": {
       "bytes": 574800,
@@ -140,8 +140,8 @@
       "sha256": "e17deea6b57daf86779abd9bf396377fc122489e1363600a1ab4fde0a0d73723"
     },
     "pl/tier-1.mp4": {
-      "bytes": 1005245,
-      "sha256": "c2d8deed2fad6e70f6cfce8183c248f756252c641d5bd6d59ac78c799da38e10"
+      "bytes": 1057920,
+      "sha256": "e66ff3533cc7346936a4be665866f8bd3d4de7c06877438d72542c7becbc2019"
     },
     "pl/tier-2.mp4": {
       "bytes": 574800,
@@ -152,8 +152,8 @@
       "sha256": "e17deea6b57daf86779abd9bf396377fc122489e1363600a1ab4fde0a0d73723"
     },
     "pt/tier-1.mp4": {
-      "bytes": 1005245,
-      "sha256": "c2d8deed2fad6e70f6cfce8183c248f756252c641d5bd6d59ac78c799da38e10"
+      "bytes": 1057920,
+      "sha256": "e66ff3533cc7346936a4be665866f8bd3d4de7c06877438d72542c7becbc2019"
     },
     "pt/tier-2.mp4": {
       "bytes": 574800,
@@ -164,8 +164,8 @@
       "sha256": "e17deea6b57daf86779abd9bf396377fc122489e1363600a1ab4fde0a0d73723"
     },
     "ru/tier-1.mp4": {
-      "bytes": 1005245,
-      "sha256": "c2d8deed2fad6e70f6cfce8183c248f756252c641d5bd6d59ac78c799da38e10"
+      "bytes": 1057920,
+      "sha256": "e66ff3533cc7346936a4be665866f8bd3d4de7c06877438d72542c7becbc2019"
     },
     "ru/tier-2.mp4": {
       "bytes": 574800,
@@ -176,8 +176,8 @@
       "sha256": "e17deea6b57daf86779abd9bf396377fc122489e1363600a1ab4fde0a0d73723"
     },
     "th/tier-1.mp4": {
-      "bytes": 1005245,
-      "sha256": "c2d8deed2fad6e70f6cfce8183c248f756252c641d5bd6d59ac78c799da38e10"
+      "bytes": 1057920,
+      "sha256": "e66ff3533cc7346936a4be665866f8bd3d4de7c06877438d72542c7becbc2019"
     },
     "th/tier-2.mp4": {
       "bytes": 574800,
@@ -188,8 +188,8 @@
       "sha256": "e17deea6b57daf86779abd9bf396377fc122489e1363600a1ab4fde0a0d73723"
     },
     "tr/tier-1.mp4": {
-      "bytes": 1005245,
-      "sha256": "c2d8deed2fad6e70f6cfce8183c248f756252c641d5bd6d59ac78c799da38e10"
+      "bytes": 1057920,
+      "sha256": "e66ff3533cc7346936a4be665866f8bd3d4de7c06877438d72542c7becbc2019"
     },
     "tr/tier-2.mp4": {
       "bytes": 574800,
@@ -200,8 +200,8 @@
       "sha256": "e17deea6b57daf86779abd9bf396377fc122489e1363600a1ab4fde0a0d73723"
     },
     "uk/tier-1.mp4": {
-      "bytes": 1005245,
-      "sha256": "c2d8deed2fad6e70f6cfce8183c248f756252c641d5bd6d59ac78c799da38e10"
+      "bytes": 1057920,
+      "sha256": "e66ff3533cc7346936a4be665866f8bd3d4de7c06877438d72542c7becbc2019"
     },
     "uk/tier-2.mp4": {
       "bytes": 574800,
@@ -212,8 +212,8 @@
       "sha256": "e17deea6b57daf86779abd9bf396377fc122489e1363600a1ab4fde0a0d73723"
     },
     "vi/tier-1.mp4": {
-      "bytes": 1005245,
-      "sha256": "c2d8deed2fad6e70f6cfce8183c248f756252c641d5bd6d59ac78c799da38e10"
+      "bytes": 1057920,
+      "sha256": "e66ff3533cc7346936a4be665866f8bd3d4de7c06877438d72542c7becbc2019"
     },
     "vi/tier-2.mp4": {
       "bytes": 574800,
@@ -224,8 +224,8 @@
       "sha256": "e17deea6b57daf86779abd9bf396377fc122489e1363600a1ab4fde0a0d73723"
     },
     "zh/tier-1.mp4": {
-      "bytes": 1005245,
-      "sha256": "c2d8deed2fad6e70f6cfce8183c248f756252c641d5bd6d59ac78c799da38e10"
+      "bytes": 1057920,
+      "sha256": "e66ff3533cc7346936a4be665866f8bd3d4de7c06877438d72542c7becbc2019"
     },
     "zh/tier-2.mp4": {
       "bytes": 574800,
@@ -237,10 +237,23 @@
     }
   },
   "visualRemediation": {
-    "date": "2026-10-15",
-    "tier1FirstScene": "tools/reward-reels/original-character.svg",
+    "date": "2026-11-08",
+    "tierOneOpeningScenes": [
+      "anime-miner-v1.png",
+      "pickaxe-finishes.js"
+    ],
+    "renderer": "tools/reward-reels/refresh-tier-one.py",
+    "preservedTailFrames": 288,
     "captionsUnchanged": true,
-    "durationSeconds": 24,
-    "zeroProviderCalls": true
+    "durationSeconds": 24
+  },
+  "tierRevisions": {
+    "1": "reel-style-r308",
+    "2": "caption-art-r293",
+    "3": "caption-art-r293"
+  },
+  "tierOnePoster": {
+    "bytes": 85553,
+    "sha256": "79fb085362a8d424acc199a2cd830c77ef411b6b01ce88131267fffd68f53e90"
   }
 }

@@ -63,6 +63,10 @@ const f=fixture();assert.equal(Object.keys(f.locales).length,17);
  assert.equal(watch.handlers.click.length,1,'Refresh attached duplicate Watch handlers');
  watch.click();assert(!x.get('patreonHeartVideoOverlay').hidden,'Retained Watch button must still open the overlay');
  assert.equal(x.document.documentElement.querySelectorAll('[data-patreon-video-tier]').length,3);scenarios++;
+ for(let tier=1;tier<=3;tier++){
+  const poster=x.document.querySelector(`[data-patreon-video-tier="${tier}"] img`);
+  assert.equal(poster.getAttribute('src'),`patreon-reels/v285/tier-${tier}.jpg${tier===1?'?rev=reel-style-r308':''}`);
+ }
 }
 {
  const x=fixture(),watch=x.get('openPatreonHeartVideos');x.state.known='ja';x.window.LanguageMinerPatreonHeartVideos.refresh();assert.notEqual(x.get('openPatreonHeartVideos'),watch,'Changed visible language must update the card');assert.equal(x.get('openPatreonHeartVideos').textContent,x.locales.ja.ui.watch);
@@ -70,7 +74,9 @@ const f=fixture();assert.equal(Object.keys(f.locales).length,17);
 }
 for(const [language,locale]of Object.entries(f.locales))for(let tier=1;tier<=3;tier++){
  const video=f.open(language,tier),caption=f.get('patreonVideoCaption');
- assert(video.getAttribute('src').endsWith(`/v285/${language}/tier-${tier}.mp4?rev=caption-art-r293`));
+ const mediaRevision=tier===1?'reel-style-r308':'caption-art-r293';
+ assert(video.getAttribute('src').endsWith(`/v285/${language}/tier-${tier}.mp4?rev=${mediaRevision}`));
+ assert.equal(video.getAttribute('poster'),`patreon-reels/v285/tier-${tier}.jpg${tier===1?'?rev=reel-style-r308':''}`);
  assert.equal(video.getAttribute('lang'),language);assert.equal(video.getAttribute('aria-describedby'),'patreonVideoCaption');
  assert.equal(f.get('patreonVideoSound'),null,'Silent reel must offer no active sound control');
  assert(video.muted&&video.defaultMuted&&video.volume===0);
@@ -104,5 +110,5 @@ for(const played of [[],[[23.9,24]],[[0,1],[23,24]]]){
  const x=fixture();x.open();x.window.fire('lm-interface-language-changed');assert(x.get('patreonHeartVideoOverlay').hidden);assert.equal(x.state.cancels,1);assert.equal(x.state.claims,0);scenarios++;
 }
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'patreon-reels/v285/manifest.json'),'utf8'));
-assert.equal(manifest.audio.mode,'none');assert.equal(manifest.audio.narrationPresent,false);assert.equal(manifest.mediaRevision,'caption-art-r293');assert.equal(Object.keys(manifest.files).length,51);
+assert.equal(manifest.audio.mode,'none');assert.equal(manifest.audio.narrationPresent,false);assert.equal(manifest.mediaRevision,'reel-style-r308');assert.equal(Object.keys(manifest.files).length,51);
 console.log(`PASS ${scenarios} caption-only scenarios, completion, seek rejection, duplicate completion, replay, mute, rate, error and hidden/language-change cancellation`);

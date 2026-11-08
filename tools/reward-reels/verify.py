@@ -8,12 +8,21 @@ ROOT=Path(__file__).resolve().parents[2]
 media=ROOT/'patreon-reels/v285'
 manifest=json.loads((media/'manifest.json').read_text())
 assert len(manifest['files'])==51
-assert manifest['mediaRevision']=='caption-only-r291'
+assert manifest['mediaRevision']=='reel-style-r308'
+poster=media/'tier-1.jpg'
+assert poster.stat().st_size==manifest['tierOnePoster']['bytes']
+assert hashlib.sha256(poster.read_bytes()).hexdigest()==manifest['tierOnePoster']['sha256']
 assert manifest['audio']['mode']=='none' and not manifest['audio']['narrationPresent']
 report=[]
+decoded={}
 for name,expected in manifest['files'].items():
     file=media/name
-    assert hashlib.sha256(file.read_bytes()).hexdigest()==expected['sha256'],name
+    payload=file.read_bytes()
+    digest=hashlib.sha256(payload).hexdigest()
+    assert len(payload)==expected['bytes'] and digest==expected['sha256'],name
+    if digest in decoded:
+        report.append({'file':name,**decoded[digest]})
+        continue
     with av.open(str(file)) as movie:
         assert len(movie.streams.video)==1 and len(movie.streams.audio)==0,name
         video=movie.streams.video[0]
@@ -27,6 +36,7 @@ for name,expected in manifest['files'].items():
             scenes[min(3,max(0,int((frame.time or 0)//6)))]+=1
             frames+=1
         assert frames==576 and all(count>0 for count in scenes),(name,frames,scenes)
-        report.append({'file':name,'duration':duration,'audioStreams':0,'decodedFrames':frames,'sceneFrames':scenes,'decodedPixelsSha256':frame_hash.hexdigest()})
+        decoded[digest]={'duration':duration,'audioStreams':0,'decodedFrames':frames,'sceneFrames':scenes,'decodedPixelsSha256':frame_hash.hexdigest()}
+        report.append({'file':name,**decoded[digest]})
 (ROOT/'work/reward-reels-media-qa.json').write_text(json.dumps(report,indent=2))
 print(f'PASS {len(report)} silent H.264 videos: 24 seconds, no audio, and all four caption scenes')

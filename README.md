@@ -1,6 +1,6 @@
-# Language Miner v6.4.307
+# Language Miner v6.4.308
 
-Current fix: [Practice progression matches on phones and computers](RELEASE-NOTES-v6.4.307.md).
+Current release: [The first heart reward reel uses detailed game artwork](RELEASE-NOTES-v6.4.308.md).
 
 Previous lesson update: [advanced reading and ordered writing in all 17 courses](RELEASE-NOTES-v6.4.303.md). See [lesson coverage](ADVANCED-LESSONS.md) for the connected-reading library and current writing inventory.
 

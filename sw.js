@@ -2,8 +2,8 @@ const RETIRED_ARTWORK=["player-lesson-pose-v1.png","daily-golem-hands-v1.webp","
 const retiredArtwork=url=>RETIRED_ARTWORK.some(path=>url.pathname===new URL('./'+path,self.location.href).pathname);
 async function purgeRetiredArtwork(){for(const name of await caches.keys()){const cache=await caches.open(name);for(const request of await cache.keys()){if(retiredArtwork(new URL(request.url)))await cache.delete(request);}}}
 const CACHE_PREFIX='language-miner-';
-const CACHE_NAME='language-miner-v6.4.307-practice-parity-r140';
-const BUILD_VERSION='6.4.307';
+const CACHE_NAME='language-miner-v6.4.308-reel-style-r141';
+const BUILD_VERSION='6.4.308';
 const REEL_CACHE='lm-reward-reels-art-r293';
 const PICTURE_CACHE='lm-picture-assets-clarity-r120';
 const PRONUNCIATION_CACHE='lm-pronunciation-azure-20261008';
@@ -204,7 +204,10 @@ async function validateShell(cache,expectedVersion=BUILD_VERSION){
 // A partially published index can poison an otherwise installed build cache.
 // Stage a complete fresh shell outside the rollback-cache namespace first.
 let shellRefreshTask=null,shellRefreshSerial=0;
-function essentialShell(){return [...new Set([...CRITICAL_SHELL,...APP_SHELL.filter(path=>/\.(?:js|css|html|webmanifest)$/.test(path))])];}
+function essentialShell(){
+  // Download the new poster with this shell. Older rollback shells predate it.
+  return [...new Set([...CRITICAL_SHELL,'./patreon-reels/v285/tier-1.jpg',...APP_SHELL.filter(path=>/\.(?:js|css|html|webmanifest)$/.test(path))])];
+}
 async function refreshShell(){
   if(shellRefreshTask)return shellRefreshTask;
   shellRefreshTask=(async()=>{
@@ -359,7 +362,12 @@ self.addEventListener('fetch',event=>{
       // Older cached pages can finish their session while the complete updater
       // installs the new lookup code. Both paths share the corrected audio cache.
       const legacyAudio=!isReel&&url.hostname==='erendragneel.github.io'&&url.pathname.startsWith('/language-miner/audio/');
-      const reelUrl=new URL(request.url);if(isReel){reelUrl.search='';reelUrl.searchParams.set('rev','caption-art-r293');}
+      const reelUrl=new URL(request.url);
+      if(isReel){
+        reelUrl.search='';
+        const revision=reelUrl.pathname.endsWith('/tier-1.mp4')?'reel-style-r308':'caption-art-r293';
+        reelUrl.searchParams.set('rev',revision);
+      }
       const canonicalUrl=isReel?reelUrl.href:legacyAudio?url.href.replace('/language-miner/audio/','/language-miner-audio/audio/'):request.url;
       const fullRequest=new Request(canonicalUrl,{headers,cache:'reload'});let response=await cache.match(fullRequest);
       if(!response){response=await fetch(fullRequest);if(response.status===200){try{await cache.put(fullRequest,response.clone());}catch{ /* Storage limits must not prevent playback. */ }}}
