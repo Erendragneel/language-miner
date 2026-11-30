@@ -1,3 +1,5 @@
+For 10-word portions and safe migration of existing progress, run `node tests/vocabulary-portions.test.cjs`. For the Android streak bridge, run `node tests/android-streak-widget.test.cjs`. Native widget checks live in `../github-release/android-release/scripts/test-practice-streak-widget.cjs --source-only`.
+
 # Daily Mini Golem checks
 
 For the practice Next button, run `node tests/practice-next-browser.test.cjs`

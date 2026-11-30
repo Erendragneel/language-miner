@@ -1,6 +1,8 @@
-# Language Miner v6.4.308
+# Language Miner v6.4.309
 
-Current release: [The first heart reward reel uses detailed game artwork](RELEASE-NOTES-v6.4.308.md).
+Current update: [10-word portions and the Android streak widget](RELEASE-NOTES-v6.4.309.md). The approved Daily Mini Golem style has Compact, Wide and Large widget choices. The Android candidate compiles and passes lint; its APK still needs a signing identity compatible with the existing phone installation. No phone update has been installed.
+
+Previous release: [The first heart reward reel uses detailed game artwork](RELEASE-NOTES-v6.4.308.md).
 
 Previous lesson update: [advanced reading and ordered writing in all 17 courses](RELEASE-NOTES-v6.4.303.md). See [lesson coverage](ADVANCED-LESSONS.md) for the connected-reading library and current writing inventory.
 

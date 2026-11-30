@@ -344,7 +344,7 @@
     try{localStorage.setItem(STORAGE_PREFIX+targetAccountKey,JSON.stringify(next));pendingCourseSettings.delete(targetAccountKey);if(targetAccountKey===accountKey()&&typeof setGameSaveStatus==='function')setGameSaveStatus('courses','saved','Course progress saved on this device.');return true;}
     catch(error){pendingCourseSettings.set(targetAccountKey,copyPendingCourseSettings(next));console.warn('Language Miner course progress could not be saved',error);if(targetAccountKey===accountKey()&&typeof setGameSaveStatus==='function')setGameSaveStatus('courses','error','Latest course progress remains in this session. This device could not save it; retry before closing.');return false;}
   }
-  function normalizeSettings(saved){saved=saved&&typeof saved==='object'?saved:{};saved.known=LANGUAGES[saved.known]?saved.known:'en';saved.learning=LANGUAGES[saved.learning]?saved.learning:'ja';saved.placements=saved.placements&&typeof saved.placements==='object'?saved.placements:{};saved.purposes=saved.purposes&&typeof saved.purposes==='object'&&!Array.isArray(saved.purposes)?saved.purposes:{};saved.progress=saved.progress&&typeof saved.progress==='object'?saved.progress:{};saved.guides=saved.guides&&typeof saved.guides==='object'?saved.guides:{};Object.keys(saved.purposes).forEach(id=>saved.purposes[id]=saved.purposes[id]==='travel'?'travel':'full');Object.values(saved.placements).forEach(record=>{if(record&&typeof record==='object'){record.elapsedTimeMs=courseAssessmentTime(record.elapsedTimeMs);record.fastestTimeMs=courseAssessmentTime(record.fastestTimeMs||record.elapsedTimeMs);}});Object.values(saved.progress).forEach(progress=>{if(!progress||typeof progress!=='object')return;progress.sectionAnswers=progress.sectionAnswers&&typeof progress.sectionAnswers==='object'&&!Array.isArray(progress.sectionAnswers)?progress.sectionAnswers:{};progress.bossFastestByMine=progress.bossFastestByMine&&typeof progress.bossFastestByMine==='object'&&!Array.isArray(progress.bossFastestByMine)?progress.bossFastestByMine:{};Object.keys(progress.bossFastestByMine).forEach(mine=>{const time=courseAssessmentTime(progress.bossFastestByMine[mine]);if(time)progress.bossFastestByMine[mine]=time;else delete progress.bossFastestByMine[mine];});Object.values(progress.reviewCheckpoints||{}).forEach(record=>{if(record&&typeof record==='object')record.fastestTimeMs=courseAssessmentTime(record.fastestTimeMs);});});return saved;}
+  function normalizeSettings(saved){saved=saved&&typeof saved==='object'?saved:{};saved.known=LANGUAGES[saved.known]?saved.known:'en';saved.learning=LANGUAGES[saved.learning]?saved.learning:'ja';saved.placements=saved.placements&&typeof saved.placements==='object'?saved.placements:{};saved.purposes=saved.purposes&&typeof saved.purposes==='object'&&!Array.isArray(saved.purposes)?saved.purposes:{};saved.progress=saved.progress&&typeof saved.progress==='object'?saved.progress:{};saved.guides=saved.guides&&typeof saved.guides==='object'?saved.guides:{};Object.keys(saved.purposes).forEach(id=>saved.purposes[id]=saved.purposes[id]==='travel'?'travel':'full');Object.values(saved.placements).forEach(record=>{if(record&&typeof record==='object'){record.elapsedTimeMs=courseAssessmentTime(record.elapsedTimeMs);record.fastestTimeMs=courseAssessmentTime(record.fastestTimeMs||record.elapsedTimeMs);}});Object.entries(saved.progress).forEach(([languageId,progress])=>{if(!progress||typeof progress!=='object')return;migrateCourseVocabularyLessonLayout(progress,languageId,saved.known);progress.sectionAnswers=progress.sectionAnswers&&typeof progress.sectionAnswers==='object'&&!Array.isArray(progress.sectionAnswers)?progress.sectionAnswers:{};progress.bossFastestByMine=progress.bossFastestByMine&&typeof progress.bossFastestByMine==='object'&&!Array.isArray(progress.bossFastestByMine)?progress.bossFastestByMine:{};Object.keys(progress.bossFastestByMine).forEach(mine=>{const time=courseAssessmentTime(progress.bossFastestByMine[mine]);if(time)progress.bossFastestByMine[mine]=time;else delete progress.bossFastestByMine[mine];});Object.values(progress.reviewCheckpoints||{}).forEach(record=>{if(record&&typeof record==='object')record.fastestTimeMs=courseAssessmentTime(record.fastestTimeMs);});});return saved;}
   function readSettings(){return readSettingsFor(accountKey());}
   function saveSettings(next,allowPlacementReset=false){if(!allowPlacementReset){const previous=readSettings();next.placements=next.placements||{};Object.entries(previous.placements||{}).forEach(([id,record])=>{if(placementRecordComplete(record))next.placements[id]=record;});}const key=accountKey(),saved=saveSettingsFor(key,next);window.dispatchEvent(new CustomEvent(saved?'lm-course-settings-saved':'lm-course-settings-save-failed',{detail:{accountKey:key}}));return saved;}
   function currentSettings(){return normalizeSettings(readSettings());}
@@ -522,7 +522,7 @@
   function finishFlow(message){persistPair();closeFlow();showToast(message);}
   function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
   function shuffled(values){const copy=[...values];for(let index=copy.length-1;index>0;index--){const swap=Math.floor(Math.random()*(index+1));[copy[index],copy[swap]]=[copy[swap],copy[index]];}return copy;}
-  function languageProgress(){const settings=currentSettings();return settings.progress[learning]||{answered:0,correct:0,xp:0};}
+  function languageProgress(){const settings=currentSettings();return settings.progress[learning]||{answered:0,correct:0,xp:0,vocabularyLessonSize:10};}
   function saveLanguageProgress(progress){const settings=currentSettings();settings.progress[learning]=progress;saveSettings(settings);}
   function courseMineXp(mineIndex,progress=languageProgress()){return Math.max(0,Number(progress.mineXpByMine?.[Number(mineIndex)])||0);}
   function courseBossDefeated(mineIndex,progress=languageProgress()){return progress.bossDefeatedByMine?.[Number(mineIndex)]===true||Number(progress.bossBestByMine?.[Number(mineIndex)])===100;}
@@ -554,6 +554,7 @@
   }
   function courseLessonUnlocked(section,lesson,mineIndex=selectedCourseMine){
     lesson=Number(lesson)||0;mineIndex=Number(mineIndex)||0;if(!courseMineUnlocked(mineIndex))return false;if(lesson<=0)return true;
+    if(section==='vocabulary'&&languageProgress().vocabularyLegacyUnlockedByMine?.[mineIndex]?.includes(lesson))return true;
     if(courseMinePreviouslyPassed(mineIndex)||courseLessonMastery(section,lesson,mineIndex)>=(section==='alphabet'?MULTILINGUAL_ALPHABET_BOSS_MASTERY:MULTILINGUAL_LESSON_MASTERY_REQUIREMENT))return true;
     if(!courseLessonUnlocked(section,lesson-1,mineIndex))return false;
     const lessons=courseSectionLessons(section,mineIndex);
@@ -580,11 +581,38 @@
     if(section==='alphabet')return mineIndex===0?splitEvenly(ALPHABET_SYSTEMS[languageId]?.units||[],4):[];
     const source=section==='vocabulary'?data.vocabulary:section==='grammar'?data.grammar:section==='sentences'?data.sentences:[];
     if(!source.length||mineIndex===0)return section==='boss'?[[]]:[];
-    const stageItems=splitEvenly(source,6)[Math.max(0,Math.min(5,mineIndex-1))]||[],size=section==='vocabulary'?25:10,result=[];
+    const stageItems=splitEvenly(source,6)[Math.max(0,Math.min(5,mineIndex-1))]||[],size=10,result=[];
     for(let offset=0;offset<stageItems.length;offset+=size)result.push(stageItems.slice(offset,offset+size).filter(item=>window.LanguageMinerVocabulary?.available(item,languageId,knownId)!==false));
     return result;
   }
   function courseSectionLessons(section){return courseSectionLessonsFor(learning,section,arguments.length>1?Number(arguments[1]):selectedCourseMine);}
+  function migrateCourseVocabularyLessonLayout(progress,languageId,knownId){
+    if(Number(progress.vocabularyLessonSize)===10)return false;
+    const oldSize=25,oldCheckpoints=progress.reviewCheckpoints&&typeof progress.reviewCheckpoints==='object'?progress.reviewCheckpoints:{},migrated={},unlockedByMine={};
+    const hasLegacyLessons=Object.keys(progress.courseMastery||{}).some(key=>key.startsWith('vocabulary:'))||Object.keys(oldCheckpoints).some(key=>key.split(':')[1]==='vocabulary')||progress.selectedSection==='vocabulary';
+    if(hasLegacyLessons)for(let mine=1;mine<=6;mine++){
+      const source=splitEvenly(multilingualCourseData().vocabulary||[],6)[mine-1]||[],oldLevels=[];
+      for(let offset=0;offset<source.length;offset+=oldSize)oldLevels.push(source.slice(offset,offset+oldSize).filter(item=>window.LanguageMinerVocabulary?.available(item,languageId,knownId)!==false));
+      const mastery=oldLevels.map(items=>items.length?Math.round(items.reduce((sum,item)=>sum+Math.max(0,Math.min(100,Number(progress.courseMastery?.[`vocabulary:${item.id}`])||0)),0)/items.length):0),open=new Set();let previousUnlocked=true;
+      oldLevels.forEach((items,index)=>{
+        const selected=Number(progress.selectedMine)===mine&&progress.selectedSection==='vocabulary'&&Number(progress.selectedLesson)===index;
+        const unlocked=index===0||selected||mastery[index]>=MULTILINGUAL_LESSON_MASTERY_REQUIREMENT||previousUnlocked&&(!oldLevels[index-1]?.length||mastery[index-1]>=MULTILINGUAL_LESSON_MASTERY_REQUIREMENT&&(index%2!==0||oldCheckpoints[`${mine}:vocabulary:${index}`]?.passed===true));
+        if(unlocked)for(let lesson=Math.floor(index*oldSize/10);lesson<Math.ceil(Math.min(source.length,(index+1)*oldSize)/10);lesson++)open.add(lesson);
+        previousUnlocked=unlocked;
+      });
+      unlockedByMine[mine]=[...open];
+    }
+    Object.entries(oldCheckpoints).forEach(([key,record])=>{
+      const [mine,section,rawLesson]=key.split(':'),evenLesson=Number(rawLesson);
+      if(section!=='vocabulary'||!Number.isFinite(evenLesson)||evenLesson<2||evenLesson%2!==0){migrated[key]=record;return;}
+      if(record?.passed!==true)return;
+      const first=Math.floor((evenLesson-2)*oldSize/20)*2+2,last=Math.min(Math.floor((splitEvenly(multilingualCourseData().vocabulary||[],6)[Number(mine)-1]?.length||0)/20)*2,Math.floor(evenLesson*oldSize/20)*2);
+      for(let lesson=first;lesson<=last;lesson+=2)migrated[`${mine}:vocabulary:${lesson}`]={...record,migratedFromLessonSize:oldSize,sourceCheckpoint:key,fastestTimeMs:0,fastestAt:0};
+    });
+    if(progress.selectedSection==='vocabulary')progress.selectedLesson=Math.floor(Math.max(0,Number(progress.selectedLesson)||0)*oldSize/10);
+    progress.vocabularyLegacyUnlockedByMine=unlockedByMine;progress.vocabularyLegacyCheckpoints=Object.fromEntries(Object.entries(oldCheckpoints).filter(([key])=>key.split(':')[1]==='vocabulary'));
+    progress.reviewCheckpoints=migrated;progress.vocabularyLessonSize=10;return true;
+  }
   function courseMasteryId(section,item){return `${section}:${item?.id??item?.symbol??''}`;}
   function courseMasteryValue(section,item,progress=languageProgress()){return Math.max(0,Math.min(100,Number(progress.courseMastery?.[courseMasteryId(section,item)])||0));}
   function courseLessonMastery(section,lesson,mineIndex=selectedCourseMine){
@@ -1242,7 +1270,7 @@
     if(!multilingualAdminAllowed())return false;const settings=currentSettings();nonJapaneseLanguageIds().forEach(id=>{delete settings.progress[id];delete settings.placements[id];delete settings.guides[id];});saveSettings(settings,true);refreshAfterAdmin(settings);return true;
   }
   function adminResetBossesAndReviews(){
-    if(!multilingualAdminAllowed())return false;const settings=currentSettings();nonJapaneseLanguageIds().forEach(id=>{const progress=settings.progress[id];if(!progress)return;progress.bossDefeatedByMine={};progress.bossBestByMine={};progress.bossFastestByMine={};progress.bossRewardClaimsByMine={};progress.reviewCheckpoints={};progress.activeBoss=null;progress.selectedMine=0;});saveSettings(settings,true);refreshAfterAdmin(settings);return true;
+    if(!multilingualAdminAllowed())return false;const settings=currentSettings();nonJapaneseLanguageIds().forEach(id=>{const progress=settings.progress[id];if(!progress)return;progress.bossDefeatedByMine={};progress.bossBestByMine={};progress.bossFastestByMine={};progress.bossRewardClaimsByMine={};progress.reviewCheckpoints={};progress.vocabularyLegacyUnlockedByMine={};progress.vocabularyLegacyCheckpoints={};progress.activeBoss=null;progress.selectedMine=0;});saveSettings(settings,true);refreshAfterAdmin(settings);return true;
   }
   function cloneSettings(value){try{return structuredClone(value);}catch{try{return JSON.parse(JSON.stringify(value));}catch{return {};}}}
   function resetSettingsSnapshot(source,target){
@@ -1253,7 +1281,7 @@
     else if(target==='courses:all'||target==='profile'){settings.placements={};settings.guides={};nonJapaneseLanguageIds().forEach(id=>delete settings.progress[id]);}
     else if(target==='placement:current')delete settings.placements[selectedLanguage];
     else if(target==='placements:all')settings.placements={};
-    else if(target==='bosses')nonJapaneseLanguageIds().forEach(id=>{const progress=settings.progress[id];if(!progress)return;progress.bossDefeatedByMine={};progress.bossBestByMine={};progress.bossFastestByMine={};progress.bossRewardClaimsByMine={};progress.reviewCheckpoints={};progress.activeBoss=null;progress.selectedMine=0;});
+    else if(target==='bosses')nonJapaneseLanguageIds().forEach(id=>{const progress=settings.progress[id];if(!progress)return;progress.bossDefeatedByMine={};progress.bossBestByMine={};progress.bossFastestByMine={};progress.bossRewardClaimsByMine={};progress.reviewCheckpoints={};progress.vocabularyLegacyUnlockedByMine={};progress.vocabularyLegacyCheckpoints={};progress.activeBoss=null;progress.selectedMine=0;});
     return {settings,learning:selectedLanguage||settings.learning,target};
   }
   function adminResetPlacement(languageId){

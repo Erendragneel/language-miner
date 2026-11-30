@@ -2427,14 +2427,14 @@ function resetOfflineV5Progress(targetState){
   targetState.v5=collection;
 }
 function resetJapaneseCourseProgress(targetState=state){
-  resetStateFields(["supportMode","quizDifficulty","practiceMode","n5Tier","n5Curriculum","tutorTrack","n5AcademyMastery","academyTestBest","academyReviewDate","recentQuestionIds","onboardingComplete","placementResult","placementTestCompleted","placementRewardClaimed","placementUnlockedThrough","selectedStage","jlptSectionSelection","jlptVocabularyLevel","jlptSectionLevel","jlptReviewCheckpoints","jlptVocabularyLessonSize","kanaFamilyLevel","kanaStats","stats","hiraganaXp","stageXp","clearedStages","questionStats","level","xp","active","answered","shieldArmed","sessionAnswered","sessionCorrect"],targetState);
+  resetStateFields(["supportMode","quizDifficulty","practiceMode","n5Tier","n5Curriculum","tutorTrack","n5AcademyMastery","academyTestBest","academyReviewDate","recentQuestionIds","onboardingComplete","placementResult","placementTestCompleted","placementRewardClaimed","placementUnlockedThrough","selectedStage","jlptSectionSelection","jlptVocabularyLevel","jlptSectionLevel","jlptReviewCheckpoints","jlptVocabularyLessonSize","jlptVocabularyLegacyUnlocked","jlptVocabularyLegacyCheckpoints","kanaFamilyLevel","kanaStats","stats","hiraganaXp","stageXp","clearedStages","questionStats","level","xp","active","answered","shieldArmed","sessionAnswered","sessionCorrect"],targetState);
   if(targetState===state)window.japaneseMinerV5Admin?.resetProgress?.();else resetOfflineV5Progress(targetState);
 }
 function resetJapanesePlacement(targetState=state){
   resetStateFields(["placementResult","placementTestCompleted","placementRewardClaimed","placementUnlockedThrough"],targetState);targetState.onboardingComplete=true;
 }
 function resetBossesAndReviews(targetState=state){
-  targetState.jlptReviewCheckpoints={};
+  targetState.jlptReviewCheckpoints={};targetState.jlptVocabularyLegacyUnlocked={};targetState.jlptVocabularyLegacyCheckpoints={};
   if(targetState===state){window.japaneseMinerV5Admin?.resetBosses?.();window.LanguageMinerCourseAdmin?.resetBossesAndReviews?.();}
   else if(targetState.v5&&typeof targetState.v5==="object"){targetState.v5.boss=null;targetState.v5.bossDefeated=[];targetState.v5.bossWins=0;targetState.v5.bossFastestTimes={};}
 }
@@ -2763,7 +2763,7 @@ function renderAcademy(){
  const box=document.getElementById('academyContent');if(!box)return;document.querySelectorAll('[data-academy-tab]').forEach(b=>b.classList.toggle('primary',b.dataset.academyTab===academyTab));const c=academyCounts();
  if(academyTab==='overview')box.innerHTML=`<div class="n5-hub-actions"><button id="hubEnterMineBtn" class="primary" type="button">⛏️ Enter N5 Mine</button><span class="small">Mine questions update the same vocabulary, kanji, grammar, and reading mastery shown here${tutorAccessGranted()?', including your private Tutor Curriculum':''}.</span></div><div class="academy-metrics"><div><strong>${c.readiness}%</strong><span>Estimated readiness</span></div><div><strong>${c.vocabKnown}</strong><span>Vocabulary mastered</span></div><div><strong>${c.kanjiKnown}</strong><span>Kanji mastered</span></div><div><strong>${c.grammarKnown}</strong><span>Grammar mastered</span></div></div><div class="academy-roadmap">${[['Vocabulary',c.vocabKnown,1000],['Kanji',c.kanjiKnown,120],['Grammar',c.grammarKnown,90],['Reading',c.readingKnown,N5_READING_PASSAGES.length]].map(([n,v,t])=>`<div><div class="progress-label"><span>${n}</span><strong>${v}/${t}</strong></div>${progressBar(v/t*100)}</div>`).join('')}</div><div class="academy-callout"><strong>Recommended next step</strong><p>${c.kanjiKnown<30?'Study the first kanji set and answer its mine questions.':c.grammarKnown<20?'Continue the core grammar path.':'Complete today’s review and try a mini test.'}</p></div>`;
  if(academyTab==='vocabulary'){
-  const words=academyVocabularyBank();box.innerHTML=`<div class="academy-toolbar"><strong>Vocabulary course</strong><span>${words.length} reference words currently loaded • progression target: 1,000</span></div><div class="lesson-grid">${Array.from({length:40},(_,i)=>{const start=i*25,end=start+25,known=Object.keys(state.n5AcademyMastery||{}).filter(k=>k.startsWith('vocab:')&&Number(k.split(':')[1])>=start&&Number(k.split(':')[1])<end&&academyItemMastery(k)>=75).length;return `<button class="lesson-button" data-vocab-lesson="${i}" type="button"><strong>Lesson ${i+1}</strong><span>${known}/25 mastered</span>${progressBar(known/25*100)}</button>`}).join('')}</div><div id="vocabLessonWords" class="study-grid"><p class="small">Choose a lesson. Each session contains 25 words from the complete 1,000-word progression.</p></div>`;
+  const words=academyVocabularyBank();box.innerHTML=`<div class="academy-toolbar"><strong>Vocabulary course</strong><span>${words.length} reference words currently loaded • progression target: 1,000</span></div><div class="lesson-grid">${Array.from({length:Math.ceil(words.length/10)},(_,i)=>{const start=i*10,end=start+10,known=Object.keys(state.n5AcademyMastery||{}).filter(k=>k.startsWith('vocab:')&&Number(k.split(':')[1])>=start&&Number(k.split(':')[1])<end&&academyItemMastery(k)>=75).length;return `<button class="lesson-button" data-vocab-lesson="${i}" type="button"><strong>Lesson ${i+1}</strong><span>${known}/10 mastered</span>${progressBar(known/10*100)}</button>`}).join('')}</div><div id="vocabLessonWords" class="study-grid"><p class="small">Choose a lesson. Each session contains up to 10 words from the complete 1,000-word progression.</p></div>`;
  }
  if(academyTab==='kanji')box.innerHTML=`<div class="academy-toolbar"><strong>120 Essential Kanji</strong><span>Tap any kanji for readings, meaning, examples, and mastery.</span></div><div class="kanji-academy-grid">${N5_KANJI_LIST.slice(0,120).map(k=>{const m=academyItemMastery('kanji:'+k);return `<button data-kanji-card="${k}" class="kanji-academy-cell" type="button"><strong>${k}</strong><span>${m}%</span></button>`}).join('')}</div><div id="kanjiDetail"></div>`;
  if(academyTab==='grammar')box.innerHTML=`<div class="academy-toolbar"><strong>90 N5 Grammar Points</strong><span>Reference cards and mine-ready examples.</span></div><div class="study-grid">${N5_GRAMMAR_POINTS.slice(0,90).map((g,i)=>academyCard('grammar:'+i,g[0],g[1],`<p class="jp-example">${g[2]}</p>`)).join('')}</div>`;
@@ -2780,7 +2780,7 @@ function renderAcademy(){
  box.querySelectorAll('[data-review-id]').forEach(b=>b.addEventListener('click',()=>academyMaster(b.dataset.reviewId,25)));
  box.querySelectorAll('[data-start-test]').forEach(b=>b.addEventListener('click',()=>startAcademyTest(Number(b.dataset.startTest))));
 }
-function showVocabLesson(i){const words=academyVocabularyBank().slice(i*25,i*25+25),box=document.getElementById('vocabLessonWords');if(!box)return;box.innerHTML=words.length?words.map((w,j)=>academyCard('vocab:'+(i*25+j),w.jp,w.reading,`<p>${w.en}</p>`)).join(''):`<p class="academy-callout">This lesson is reserved in the 1,000-word progression. Additions to the course bank will populate it without changing player progress.</p>`;box.querySelectorAll('[data-master-id]').forEach(b=>b.addEventListener('click',()=>academyMaster(b.dataset.masterId)));}
+function showVocabLesson(i){const words=academyVocabularyBank().slice(i*10,i*10+10),box=document.getElementById('vocabLessonWords');if(!box)return;box.innerHTML=words.length?words.map((w,j)=>academyCard('vocab:'+(i*10+j),w.jp,w.reading,`<p>${w.en}</p>`)).join(''):`<p class="academy-callout">This lesson is reserved in the 1,000-word progression. Additions to the course bank will populate it without changing player progress.</p>`;box.querySelectorAll('[data-master-id]').forEach(b=>b.addEventListener('click',()=>academyMaster(b.dataset.masterId)));}
 function showKanjiDetail(k){const info=N5_KANJI_INFO[k]||['—','repetition mark'];const i=N5_KANJI_LIST.indexOf(k),examples=(typeof n5Vocab!=='undefined'?n5Vocab:[]).filter(x=>x[0].includes(k)).slice(0,4);const box=document.getElementById('kanjiDetail');box.innerHTML=academyCard('kanji:'+k,`<span class="kanji-hero">${k}</span>`,`${i+1} of 120`,`<p><strong>Readings:</strong> ${info[0]}</p><p><strong>Meaning:</strong> ${info[1]}</p><p><strong>Example words:</strong> ${examples.length?examples.map(x=>`${x[0]} (${x[1]}) — ${x[2]}`).join('<br>'):'Reference examples unlock as vocabulary grows.'}</p><p class="small">Stroke-order reference: write top-to-bottom and left-to-right, following standard kanji stroke principles.</p>`);box.querySelector('[data-master-id]').addEventListener('click',()=>academyMaster('kanji:'+k));}
 
 function startAcademyTest(count){return window.LanguageMinerAcademyAssessment?.start?.(count)??false;}
@@ -3962,8 +3962,8 @@ if(activeProfileId)render();
 
 
 // v6.4.11 - Course-synced JLPT vocabulary lessons with a required word preview.
-const JLPT_VOCABULARY_LESSON_SIZE=25;
-const JLPT_VOCABULARY_LAYOUT_VERSION=25;
+const JLPT_VOCABULARY_LESSON_SIZE=10;
+const JLPT_VOCABULARY_LAYOUT_VERSION=10;
 const JLPT_VOCABULARY_UNLOCK_MASTERY=75;
 const JLPT_REVIEW_QUIZ_QUESTION_COUNT=25;
   const JLPT_REVIEW_QUIZ_TIME_MS=2.5*60*1000;
@@ -4004,13 +4004,30 @@ function ensureJlptSectionState(target=state){
 }
 function migrateJlptVocabularyLessonLayout(target){
   if(Number(target.jlptVocabularyLessonSize)===JLPT_VOCABULARY_LAYOUT_VERSION)return false;
-  const oldCheckpoints=target.jlptReviewCheckpoints&&typeof target.jlptReviewCheckpoints==="object"?target.jlptReviewCheckpoints:{},migrated={};
+  // Older saves may keep their only word evidence in per-question statistics.
+  if(target.questionStats)importVocabularyQuestionProgress(target);
+  // Saves without a size marker predate the earlier 50-to-25 word migration.
+  const oldSize=Number(target.jlptVocabularyLessonSize)===25?25:50,oldCheckpoints=target.jlptReviewCheckpoints&&typeof target.jlptReviewCheckpoints==="object"?target.jlptReviewCheckpoints:{},migrated={},legacyUnlocked={};
+  const hasLegacyLessons=Object.keys(target.jlptVocabularyLevel||{}).length>0||Object.keys(oldCheckpoints).some(key=>key.split(':')[1]==='vocabulary')||Object.values(target.n5AcademyMastery||{}).some(value=>Number(value)>0);
+  if(hasLegacyLessons)for(let stage=2;stage<stages.length;stage++){
+    const words=jlptVocabularyWords(stage),oldLevels=[];
+    for(let offset=0;offset<words.length;offset+=oldSize)oldLevels.push(words.slice(offset,offset+oldSize));
+    const mastery=oldLevels.map(items=>items.length?Math.round(items.reduce((sum,item)=>sum+Math.max(0,Math.min(100,Number(target.n5AcademyMastery?.[item.masteryId])||0)),0)/items.length):0),selected=Math.max(0,Math.floor(Number(target.jlptVocabularyLevel?.[stage])||0)),open=new Set();
+    oldLevels.forEach((items,index)=>{
+      const unlocked=index===0||index===selected||mastery[index]>=JLPT_VOCABULARY_UNLOCK_MASTERY||mastery[index-1]>=JLPT_VOCABULARY_UNLOCK_MASTERY&&(index%2!==0||oldCheckpoints[`${stage}:vocabulary:${index}`]?.passed===true);
+      if(unlocked)for(let lesson=Math.floor(index*oldSize/JLPT_VOCABULARY_LESSON_SIZE);lesson<Math.ceil((index*oldSize+items.length)/JLPT_VOCABULARY_LESSON_SIZE);lesson++)open.add(lesson);
+    });
+    legacyUnlocked[stage]=[...open];
+  }
   Object.entries(oldCheckpoints).forEach(([key,record])=>{
     const [stage,section,evenLessonText]=key.split(":"),evenLesson=Number(evenLessonText);
-    if(section!=="vocabulary"||evenLesson<2||evenLesson%2!==0){migrated[key]=record;return;}
-    [evenLesson*2-2,evenLesson*2].forEach(newEvenLesson=>{migrated[`${stage}:vocabulary:${newEvenLesson}`]={...(record&&typeof record==="object"?record:{}),migratedFrom50WordLessons:true};});
+    if(section!=="vocabulary"||!Number.isFinite(evenLesson)||evenLesson<2||evenLesson%2!==0){migrated[key]=record;return;}
+    if(record?.passed!==true)return;
+    const first=Math.floor((evenLesson-2)*oldSize/(JLPT_VOCABULARY_LESSON_SIZE*2))*2+2,last=Math.min(Math.floor(jlptVocabularyWords(Number(stage)).length/(JLPT_VOCABULARY_LESSON_SIZE*2))*2,Math.floor(evenLesson*oldSize/(JLPT_VOCABULARY_LESSON_SIZE*2))*2);
+    for(let lesson=first;lesson<=last;lesson+=2)migrated[`${stage}:vocabulary:${lesson}`]={...record,migratedFromLessonSize:oldSize,sourceCheckpoint:key,fastestTimeMs:0,fastestAt:0};
   });
-  if(target.jlptVocabularyLevel&&typeof target.jlptVocabularyLevel==="object")Object.keys(target.jlptVocabularyLevel).forEach(stage=>{target.jlptVocabularyLevel[stage]=Math.max(0,Number(target.jlptVocabularyLevel[stage])||0)*2;});
+  if(target.jlptVocabularyLevel&&typeof target.jlptVocabularyLevel==="object")Object.keys(target.jlptVocabularyLevel).forEach(stage=>{target.jlptVocabularyLevel[stage]=Math.floor(Math.max(0,Number(target.jlptVocabularyLevel[stage])||0)*oldSize/JLPT_VOCABULARY_LESSON_SIZE);});
+  target.jlptVocabularyLegacyUnlocked=legacyUnlocked;target.jlptVocabularyLegacyCheckpoints=Object.fromEntries(Object.entries(oldCheckpoints).filter(([key])=>key.split(':')[1]==='vocabulary'));
   target.jlptReviewCheckpoints=migrated;target.jlptVocabularyLessonSize=JLPT_VOCABULARY_LAYOUT_VERSION;return true;
 }
 function currentJlptSection(stage=selectedStageIndex()){
@@ -4088,6 +4105,7 @@ function completedJapaneseMine(stage){
 function jlptVocabularyLevelUnlocked(stage,index){
   stage=Number(stage);index=Number(index);
   if(!isStageUnlocked(stage))return false;
+  if(state.jlptVocabularyLegacyUnlocked?.[stage]?.includes(index))return true;
   if(completedJapaneseMine(stage)||jlptVocabularyLevelMastery(stage,index)>=JLPT_VOCABULARY_UNLOCK_MASTERY)return true;
   if(index<=0)return true;
   return jlptVocabularyLevelMastery(stage,index-1)>=JLPT_VOCABULARY_UNLOCK_MASTERY&&(index%2!==0||jlptReviewCheckpointPassed(stage,"vocabulary",index));
@@ -4257,7 +4275,7 @@ function handleVocabularyCourseAction(target,stage=academyStage){
 
 // v6.4.14 - Give Kanji, Grammar, and Reading the same lesson flow as Vocabulary.
 const JLPT_SECTION_LESSON_CONFIG={
-  vocabulary:{size:25,singular:"word",plural:"words"},
+  vocabulary:{size:10,singular:"word",plural:"words"},
   kanji:{size:20,singular:"kanji",plural:"kanji"},
   grammar:{size:10,singular:"grammar point",plural:"grammar points"},
   reading:{size:4,singular:"reading",plural:"readings"}
@@ -4691,7 +4709,7 @@ renderAcademy=function(){
       families.forEach((family,index)=>{const values=family.entries.map(([character])=>masteryFromStat(source.kanaStats?.[character],25)),mastery=values.length?Math.round(values.reduce((sum,value)=>sum+value,0)/values.length):0,required=KANA_FAMILY_UNLOCK_MASTERY,unlocked=stageOpen(stage)&&(index===0||passedStage||previousComplete),masteredItems=values.filter(value=>value>=required).length,completed=mastery>=required;lessons.push({practiceKeys:family.entries.map(([character])=>"kana:"+character),id:`ja:${stage}:alphabet:${index}`,course:'Japanese',level:stages[stage]?.label||`Level ${stage+1}`,stage,section:'Alphabet',lesson:index+1,name:family.name,mastery,required,masteredItems,totalItems:values.length,completed,unlocked});previousComplete=completed;});
     }
     for(let stage=2;stage<stages.length;stage++){
-      JLPT_SECTION_SPECS.forEach(spec=>{const levels=jlptSectionLevels(stage,spec.id);levels.forEach((items,index)=>{const values=items.map(item=>itemMastery(item.masteryId)),mastery=values.length?Math.round(values.reduce((sum,value)=>sum+value,0)/values.length):0,previous=index?lessons.find(lesson=>lesson.id===`ja:${stage}:${spec.id}:${index-1}`):null,checkpoint=index>0&&index%2===0?source.jlptReviewCheckpoints?.[`${stage}:${spec.id}:${index}`]:null,unlocked=stageOpen(stage)&&(index===0||(previous?.completed===true&&(index%2!==0||checkpoint?.passed===true))),masteredItems=values.filter(value=>value>=JLPT_VOCABULARY_UNLOCK_MASTERY).length;lessons.push({practiceKeys:items.map(item=>item.masteryId),id:`ja:${stage}:${spec.id}:${index}`,course:'Japanese',level:stages[stage]?.label||`Level ${stage+1}`,stage,section:spec.name,lesson:index+1,name:`${spec.name} Lesson ${index+1}`,mastery,required:JLPT_VOCABULARY_UNLOCK_MASTERY,masteredItems,totalItems:values.length,completed:mastery>=JLPT_VOCABULARY_UNLOCK_MASTERY,unlocked});});});
+      JLPT_SECTION_SPECS.forEach(spec=>{const levels=jlptSectionLevels(stage,spec.id);levels.forEach((items,index)=>{const values=items.map(item=>itemMastery(item.masteryId)),mastery=values.length?Math.round(values.reduce((sum,value)=>sum+value,0)/values.length):0,previous=index?lessons.find(lesson=>lesson.id===`ja:${stage}:${spec.id}:${index-1}`):null,checkpoint=index>0&&index%2===0?source.jlptReviewCheckpoints?.[`${stage}:${spec.id}:${index}`]:null,unlocked=stageOpen(stage)&&(index===0||spec.id==='vocabulary'&&source.jlptVocabularyLegacyUnlocked?.[stage]?.includes(index)||(previous?.completed===true&&(index%2!==0||checkpoint?.passed===true))),masteredItems=values.filter(value=>value>=JLPT_VOCABULARY_UNLOCK_MASTERY).length;lessons.push({practiceKeys:items.map(item=>item.masteryId),id:`ja:${stage}:${spec.id}:${index}`,course:'Japanese',level:stages[stage]?.label||`Level ${stage+1}`,stage,section:spec.name,lesson:index+1,name:`${spec.name} Lesson ${index+1}`,mastery,required:JLPT_VOCABULARY_UNLOCK_MASTERY,masteredItems,totalItems:values.length,completed:mastery>=JLPT_VOCABULARY_UNLOCK_MASTERY,unlocked});});});
     }
     return summarizeLessons(lessons);
   }
@@ -4701,7 +4719,7 @@ renderAcademy=function(){
     if(travel){const values=(data.sentences||[]).filter(item=>[1,2,3,4,7,11].includes(Number(item.topic)));for(let offset=0;offset<values.length;offset+=10){const items=values.slice(offset,offset+10),scores=items.map(item=>mastery('travel',item)),value=scores.length?Math.round(scores.reduce((sum,score)=>sum+score,0)/scores.length):0;lessons.push({practiceKeys:items.map(item=>`travel:${item.id??item.symbol??""}`),id:`${learning}:0:travel:${offset/10}`,course:LANGUAGE_NAMES[learning],level:'Travel course',stage:0,section:'Travel phrases',lesson:offset/10+1,name:`Travel Lesson ${offset/10+1}`,mastery:value,required:75,masteredItems:scores.filter(score=>score>=75).length,totalItems:items.length,completed:value>=75,unlocked:offset===0||lessons[lessons.length-1]?.completed===true});}return summarizeLessons(lessons);}
     const alphabetEntries=Object.entries(progress.courseMastery||{}).filter(([key])=>key.startsWith('alphabet:')),alphabetScores=alphabetEntries.map(([,value])=>Math.max(0,Math.min(100,safeNumber(value))));if(alphabetScores.length){const value=Math.round(alphabetScores.reduce((sum,score)=>sum+score,0)/alphabetScores.length);lessons.push({practiceKeys:alphabetEntries.map(([key])=>key),id:`${learning}:0:alphabet:0`,course:LANGUAGE_NAMES[learning],level:'Level 1',stage:0,section:'Alphabet',lesson:1,name:'Alphabet Lesson',mastery:value,required:75,masteredItems:alphabetScores.filter(score=>score>=75).length,totalItems:alphabetScores.length,completed:value>=75,unlocked:true});}
     for(let mine=1;mine<=6;mine++){
-      const mineOpen=defeated[mine-1]===true;[['vocabulary',25],['grammar',10],['sentences',10]].forEach(([section,size])=>{const stageItems=splitReportItems(data[section]||[],6)[mine-1]||[],sectionLessons=[];for(let offset=0;offset<stageItems.length;offset+=size)sectionLessons.push(stageItems.slice(offset,offset+size));sectionLessons.forEach((items,index)=>{const scores=items.map(item=>mastery(section,item)),value=scores.length?Math.round(scores.reduce((sum,score)=>sum+score,0)/scores.length):0,previous=index?lessons.find(lesson=>lesson.id===`${learning}:${mine}:${section}:${index-1}`):null,checkpoint=index>0&&index%2===0?progress.reviewCheckpoints?.[`${mine}:${section}:${index}`]:null,unlocked=mineOpen&&(index===0||(previous?.completed===true&&(index%2!==0||checkpoint?.passed===true)));lessons.push({practiceKeys:items.map(item=>`${section}:${item.id??item.symbol??""}`),id:`${learning}:${mine}:${section}:${index}`,course:LANGUAGE_NAMES[learning],level:`Level ${mine+1}`,stage:mine,section:SECTION_NAMES[section],lesson:index+1,name:`${SECTION_NAMES[section]} Lesson ${index+1}`,mastery:value,required:75,masteredItems:scores.filter(score=>score>=75).length,totalItems:items.length,completed:value>=75,unlocked});});});
+      const mineOpen=defeated[mine-1]===true;[['vocabulary',10],['grammar',10],['sentences',10]].forEach(([section,size])=>{const stageItems=splitReportItems(data[section]||[],6)[mine-1]||[],sectionLessons=[];for(let offset=0;offset<stageItems.length;offset+=size)sectionLessons.push(stageItems.slice(offset,offset+size));sectionLessons.forEach((items,index)=>{const scores=items.map(item=>mastery(section,item)),value=scores.length?Math.round(scores.reduce((sum,score)=>sum+score,0)/scores.length):0,previous=index?lessons.find(lesson=>lesson.id===`${learning}:${mine}:${section}:${index-1}`):null,checkpoint=index>0&&index%2===0?progress.reviewCheckpoints?.[`${mine}:${section}:${index}`]:null,unlocked=mineOpen&&(index===0||section==='vocabulary'&&progress.vocabularyLegacyUnlockedByMine?.[mine]?.includes(index)||(previous?.completed===true&&(index%2!==0||checkpoint?.passed===true)));lessons.push({practiceKeys:items.map(item=>`${section}:${item.id??item.symbol??""}`),id:`${learning}:${mine}:${section}:${index}`,course:LANGUAGE_NAMES[learning],level:`Level ${mine+1}`,stage:mine,section:SECTION_NAMES[section],lesson:index+1,name:`${SECTION_NAMES[section]} Lesson ${index+1}`,mastery:value,required:75,masteredItems:scores.filter(score=>score>=75).length,totalItems:items.length,completed:value>=75,unlocked});});});
     }
     return summarizeLessons(lessons);
   }
