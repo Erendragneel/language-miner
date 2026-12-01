@@ -2691,7 +2691,7 @@ async function submitAuth(){
   if(authMode==="create"&&(!legalCheck||legalCheck.ok!==true)){setAuthMessage(legalCheck?.message||"Complete the age and policy choices before creating an account.");return;}
   button.disabled=true;button.textContent=authMode==="create"?"Creating account…":"Logging in…";
   try{const session=authMode==="create"?await cloud.signUp(name,email,password,legalCheck.legal):resume?await cloud.resumeRememberedAccount(email):await cloud.signIn(email,password);await loadCloudProfile(session,authMode==="create"?name:"");document.getElementById("authPassword").value="";}
-  catch(error){const message=String(error?.message||"Account access failed.");setAuthMessage(/invalid login credentials/i.test(message)?"Email or password is incorrect.":message);}
+  catch(error){const fallback=String(error?.message||"Account access failed."),message=cloud.errorMessage?.(error,fallback)||fallback;setAuthMessage(/invalid login credentials/i.test(message)?"Email or password is incorrect.":message);}
   finally{button.disabled=false;button.textContent=authMode==="create"?"Create account":"Log in";renderRememberedLogin();}
 }
 document.getElementById("loginTabBtn").onclick=()=>showAuthMode("login");

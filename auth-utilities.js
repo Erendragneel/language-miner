@@ -3,7 +3,22 @@
   'use strict';
   let installPrompt=null;
   let recoveryAccessToken='';
+  let resetBusy=false,resetRetryAt=0,resetTimer=null,recoveryBusy=false;
   const message=(text,good=false)=>{const node=document.getElementById('authMessage');if(!node)return;node.textContent=text;node.style.color=good?'var(--green)':'var(--red)';};
+  function accountFailureMessage(error,fallback){
+    if(typeof window.languageMinerCloudAuth?.errorMessage==='function')return window.languageMinerCloudAuth.errorMessage(error,fallback);
+    if(error?.name==='AbortError'||error?.name==='TimeoutError')return "Language Miner's account service did not respond in time. This does not mean your account is missing. Please try again.";
+    if(error?.name==='TypeError'||/failed to fetch|networkerror|network request failed|load failed|fetch failed/i.test(String(error?.message||'')))return "Language Miner's account service could not be reached. This does not mean your account is missing. Please try again shortly.";
+    return fallback;
+  }
+  function syncResetButton(){
+    const button=document.getElementById('forgotPasswordBtn');if(!button)return;
+    if(resetTimer!==null){clearTimeout(resetTimer);resetTimer=null;}
+    const seconds=Math.max(0,Math.ceil((resetRetryAt-Date.now())/1000));
+    button.disabled=resetBusy||seconds>0;
+    button.textContent=resetBusy?'Requesting password reset…':seconds?`Try again in ${seconds}s`:'Forgot password?';
+    if(seconds&&!resetBusy)resetTimer=setTimeout(syncResetButton,Math.min(1000,Math.max(1,resetRetryAt-Date.now())));
+  }
   const isInstalled=()=>window.matchMedia?.('(display-mode: standalone)')?.matches||window.navigator.standalone===true;
   const isAppleMobile=()=>/iphone|ipad|ipod/i.test(window.navigator.userAgent)||window.navigator.platform==='MacIntel'&&window.navigator.maxTouchPoints>1;
   const publicUrl=()=>String(window.LANGUAGE_MINER_PUBLIC_URL||document.querySelector('meta[name="language-miner-share-url"]')?.content||'https://erendragneel.github.io/language-miner/').trim();
@@ -75,20 +90,38 @@
     }
     bindInstallButtons();
     document.getElementById('forgotPasswordBtn')?.addEventListener('click',async()=>{
-      const email=document.getElementById('authEmail')?.value?.trim(),button=document.getElementById('forgotPasswordBtn');
-      button.disabled=true;button.textContent='Sending reset email…';
-      try{await window.languageMinerCloudAuth?.resetPassword?.(email);message('Password reset email sent. Open the email and follow the secure reset link.',true);}
-      catch(error){message(String(error?.message||'Password reset could not be started.'));}
-      finally{button.disabled=false;button.textContent='Forgot password?';}
+      if(resetBusy||Date.now()<resetRetryAt)return;
+      const email=document.getElementById('authEmail')?.value?.trim(),cloud=window.languageMinerCloudAuth;
+      if(!/^\S+@\S+\.\S+$/.test(email||'')){message('Enter the email address used for your Language Miner account.');return;}
+      if(typeof cloud?.resetPassword!=='function'){message('Account help is unavailable in this copy of Language Miner. Reload the game and try again.');return;}
+      resetBusy=true;syncResetButton();
+      try{
+        const result=await cloud.resetPassword(email);
+        if(result!==true&&result?.accepted!==true){message('The account service did not confirm this reset request. Please try again.');return;}
+        resetRetryAt=Date.now()+60000;
+        message('Reset request accepted. If that address has a Language Miner account, check its inbox and spam folder for a reset link.',true);
+      }
+      catch(error){
+        if(error?.kind==='rate_limited')resetRetryAt=Date.now()+Math.max(1000,Math.min(900000,Number(error.retryAfterMs)||60000));
+        message(accountFailureMessage(error,'Password reset could not be started. Please try again.'));
+      }
+      finally{resetBusy=false;syncResetButton();}
     });
     document.getElementById('authRecoverySubmit')?.addEventListener('click',async()=>{
+      if(recoveryBusy)return;
       const password=document.getElementById('authRecoveryPassword')?.value||'',confirm=document.getElementById('authRecoveryConfirm')?.value||'',button=document.getElementById('authRecoverySubmit');
       if(password.length<8){message('Your new password must contain at least 8 characters.');return;}
       if(password!==confirm){message('The two new passwords do not match.');return;}
+      if(typeof window.languageMinerCloudAuth?.updatePassword!=='function'){message('Password recovery is unavailable in this copy of Language Miner. Reload the game and try again.');return;}
+      recoveryBusy=true;
       button.disabled=true;button.textContent='Saving password…';
-      try{await window.languageMinerCloudAuth?.updatePassword?.(recoveryAccessToken,password);window.languageMinerCloudAuth?.clearRememberedAccount?.();if(typeof window.renderRememberedLogin==='function')window.renderRememberedLogin();recoveryAccessToken='';history.replaceState(null,'',location.pathname+location.search);document.querySelector('.auth-card')?.classList.remove('auth-recovery-active');document.getElementById('authRecoveryPanel').hidden=true;document.getElementById('authPassword').value='';message('Password updated. You can now sign in with your new password.',true);}
-      catch(error){message(String(error?.message||'The new password could not be saved.'));}
-      finally{button.disabled=false;button.textContent='Save New Password';}
+      try{
+        const result=await window.languageMinerCloudAuth.updatePassword(recoveryAccessToken,password);
+        if(result!==true){message('The account service did not confirm the password change. Please try again.');return;}
+        window.languageMinerCloudAuth.clearRememberedAccount?.();if(typeof window.renderRememberedLogin==='function')window.renderRememberedLogin();recoveryAccessToken='';history.replaceState(null,'',location.pathname+location.search);document.querySelector('.auth-card')?.classList.remove('auth-recovery-active');document.getElementById('authRecoveryPanel').hidden=true;for(const id of ['authPassword','authRecoveryPassword','authRecoveryConfirm']){const input=document.getElementById(id);if(input)input.value='';}message('Password updated. You can now sign in with your new password.',true);
+      }
+      catch(error){message(accountFailureMessage(error,'The new password could not be saved. Please try again.'));}
+      finally{recoveryBusy=false;button.disabled=false;button.textContent='Save New Password';}
     });
   });
 })();

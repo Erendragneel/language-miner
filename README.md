@@ -1,6 +1,8 @@
-# Language Miner v6.4.309
+# Language Miner v6.4.310
 
-Current update: [10-word portions and the Android streak widget](RELEASE-NOTES-v6.4.309.md). The approved Daily Mini Golem style has Compact, Wide and Large widget choices. The Android candidate compiles and passes lint; its APK still needs a signing identity compatible with the existing phone installation. No phone update has been installed.
+Current web update: [clearer account-connection failures and safer password recovery](RELEASE-NOTES-v6.4.310.md). The backend must be reachable before sign-in or reset email requests can succeed.
+
+Previous learning update: [10-word portions and the Android streak widget](RELEASE-NOTES-v6.4.309.md). The approved Daily Mini Golem style has Compact, Wide and Large widget choices. The Android candidate compiles and passes lint; its APK still needs a signing identity compatible with the existing phone installation. No phone update has been installed.
 
 Previous release: [The first heart reward reel uses detailed game artwork](RELEASE-NOTES-v6.4.308.md).
 

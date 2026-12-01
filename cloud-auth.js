@@ -35,7 +35,7 @@ function migrateLegacySession(){
 }
 // A remembered account is available only after the player clicks Log in.
 // Keeping it separate also prevents other cloud consumers from signing in at boot.
-let rememberedSession=migrateLegacySession(),session=null;
+let rememberedSession=migrateLegacySession(),session=null,sessionEpoch=0,refreshFlight=null;
 function rememberedAccount(){
   const email=String(rememberedSession?.user?.email||readJson(REMEMBERED_EMAIL_KEY)||"").trim();
   return {email,canResume:!!(rememberedSession?.accessToken&&email)};
@@ -44,29 +44,99 @@ function clearLegacySessions(){try{for(let index=localStorage.length-1;index>=0;
 function clearRememberedAccount(){saveSession(null);writeJson(REMEMBERED_EMAIL_KEY,null);clearLegacySessions();}
 
 function announce(){window.dispatchEvent(new CustomEvent("lm-cloud-session-changed",{detail:{authenticated:!!session,user:session?.user||null}}));}
-function saveSession(next){const email=next?.user?.email||session?.user?.email||rememberedSession?.user?.email;session=next||null;rememberedSession=session;writeJson(SESSION_KEY,session);if(email)writeJson(REMEMBERED_EMAIL_KEY,String(email).trim());announce();return session;}
+function saveSession(next){const email=next?.user?.email||session?.user?.email||rememberedSession?.user?.email;sessionEpoch++;session=next||null;rememberedSession=session;writeJson(SESSION_KEY,session);if(email)writeJson(REMEMBERED_EMAIL_KEY,String(email).trim());announce();return session;}
 function getSession(){return session;}
+const AUTH_REQUEST_TIMEOUT_MS=15000;
+const AUTH_MESSAGES=Object.freeze({
+  network:"Language Miner's account service could not be reached. This does not mean your account is missing. Please try again shortly.",
+  timeout:"Language Miner's account service did not respond in time. This does not mean your account is missing. Please try again.",
+  service_unavailable:"Language Miner's account service is temporarily unavailable. This does not mean your account is missing. Please try again later.",
+  rate_limited:"Too many account requests. Please wait before trying again.",
+  invalid_credentials:"Email or password is incorrect.",
+  session_expired:"Your saved login expired. Enter your password to sign in again.",
+  invalid_response:"The account service did not confirm this request. Please try again.",
+  not_configured:"Online account access is unavailable in this copy of Language Miner. Reload the official game and try again.",
+  email_confirmation:"Confirm your email address, then try logging in again.",
+  weak_password:"Choose a stronger password and try again.",
+  session_changed:"The selected account changed. Please try logging in again.",
+  request_failed:"The account request could not be completed. Please try again."
+});
+function accountError(kind,{status=0,retryAfterMs=0}={}){
+  const error=new Error(AUTH_MESSAGES[kind]||AUTH_MESSAGES.request_failed);
+  error.name="LanguageMinerAuthError";error.kind=kind;error.status=Number(status)||0;
+  error.retryable=['network','timeout','service_unavailable','rate_limited','invalid_response','request_failed'].includes(kind);
+  error.sessionInvalid=kind==='session_expired';error.retryAfterMs=Math.max(0,Number(retryAfterMs)||0);return error;
+}
+function accountErrorMessage(error,fallback=AUTH_MESSAGES.request_failed){
+  if(error?.name==='LanguageMinerAuthError'&&Object.prototype.hasOwnProperty.call(AUTH_MESSAGES,error.kind))return AUTH_MESSAGES[error.kind];
+  if(error?.name==='AbortError'||error?.name==='TimeoutError')return AUTH_MESSAGES.timeout;
+  if(error?.name==='TypeError'||error?.name==='NetworkError'||/failed to fetch|networkerror|network request failed|load failed|fetch failed/i.test(String(error?.message||'')))return AUTH_MESSAGES.network;
+  return fallback;
+}
+function retryAfter(response){
+  const value=response.headers?.get?.('Retry-After');if(!value)return 60000;
+  const seconds=Number(value),milliseconds=Number.isFinite(seconds)?seconds*1000:Date.parse(value)-Date.now();
+  return Math.max(1000,Math.min(900000,Number.isFinite(milliseconds)?milliseconds:60000));
+}
+function responseError(path,response,payload){
+  const status=Number(response.status)||0,code=String(payload?.error_code||payload?.code||payload?.error||''),description=String(payload?.error_description||payload?.msg||payload?.message||'');
+  // Server text is used only to classify a failure. Never echo credentials,
+  // request bodies, URLs, or arbitrary upstream/proxy text into the interface.
+  if(status===429||/rate_limit|too_many_requests/i.test(code))return accountError('rate_limited',{status,retryAfterMs:retryAfter(response)});
+  const rejectedRefresh=['refresh_token_not_found','refresh_token_already_used','session_not_found','session_expired','invalid_refresh_token','invalid_grant'].includes(code.toLowerCase())||!code&&/saved login expired|invalid refresh token|refresh token(?: is)? (?:invalid|expired|not found|already used)/i.test(description);
+  if(path.includes('grant_type=refresh_token')&&[0,400,401,403].includes(status)&&rejectedRefresh)return accountError('session_expired',{status});
+  if(status>=500||status===0||status===408||status===425||['request_timeout','unexpected_failure'].includes(code)||/invalid api key|no api key|project.*(?:paused|unavailable)/i.test(description))return accountError('service_unavailable',{status});
+  if(/email_not_confirmed/i.test(code))return accountError('email_confirmation',{status});
+  if(path.includes('grant_type=password')&&[400,401].includes(status))return accountError('invalid_credentials',{status});
+  if(/weak_password/i.test(code))return accountError('weak_password',{status});
+  return accountError('request_failed',{status});
+}
 async function request(path,{method="POST",body=null,token=null}={}){
-  if(!enabled())throw new Error("Online accounts are not configured yet.");
+  if(!enabled())throw accountError('not_configured');
   const headers={apikey:String(CONFIG.supabaseAnonKey||""),Accept:"application/json"};
   if(body!=null)headers["Content-Type"]="application/json";
   if(token)headers.Authorization=`Bearer ${token}`;
-  const response=await fetch(authUrl(path),{method,headers,body:body==null?undefined:JSON.stringify(body)});
-  let payload={};try{payload=await response.json();}catch{}
-  if(!response.ok)throw new Error(payload?.error_description||payload?.msg||payload?.error||payload?.message||`Account request failed (${response.status})`);
-  return payload;
+  const controller=typeof AbortController==='function'?new AbortController():null;let timer=null;
+  const operation=(async()=>{
+    const response=await fetch(authUrl(path),{method,headers,body:body==null?undefined:JSON.stringify(body),...(controller?{signal:controller.signal}:{})});
+    let payload={},invalidJson=false;try{payload=await response.json();}catch{invalidJson=true;}
+    if(!response.ok)throw responseError(path,response,payload);
+    if(invalidJson&&response.status!==204)throw accountError('invalid_response');
+    return payload;
+  })();
+  try{
+    // One bounded attempt; password recovery is never automatically replayed.
+    if(typeof setTimeout!=='function')return await operation;
+    const timeout=new Promise((resolve,reject)=>{timer=setTimeout(()=>{reject(accountError('timeout'));controller?.abort();},AUTH_REQUEST_TIMEOUT_MS);});
+    return await Promise.race([operation,timeout]);
+  }catch(error){
+    if(error?.name==='LanguageMinerAuthError')throw error;
+    if(error?.name==='TypeError'||error?.name==='NetworkError'||error?.name==='AbortError'||/failed to fetch|networkerror|network request failed|load failed|fetch failed/i.test(String(error?.message||'')))throw accountError('network');
+    throw accountError('request_failed');
+  }finally{if(timer!==null&&typeof clearTimeout==='function')clearTimeout(timer);}
 }
-async function refresh(){
-  if(!session?.refreshToken)throw new Error("Your Language Miner session expired. Please sign in again.");
-  const payload=await request("token?grant_type=refresh_token",{body:{refresh_token:session.refreshToken}}),next=normalizeSession(payload);
-  if(!next)throw new Error("Language Miner could not refresh your account session.");
-  if(session.migratedProfileId)next.migratedProfileId=session.migratedProfileId;
-  return saveSession(next);
+async function refresh(candidate=session){
+  if(!candidate?.refreshToken)throw accountError('session_expired');
+  if(refreshFlight?.candidate===candidate&&refreshFlight.epoch===sessionEpoch)return refreshFlight.promise;
+  const flight={candidate,epoch:sessionEpoch};
+  flight.promise=(async()=>{
+    const payload=await request("token?grant_type=refresh_token",{body:{refresh_token:candidate.refreshToken}}),next=normalizeSession(payload);
+    if(!next)throw accountError('invalid_response');
+    if(flight.epoch!==sessionEpoch)throw accountError('session_changed');
+    if(candidate.migratedProfileId)next.migratedProfileId=candidate.migratedProfileId;
+    return saveSession(next);
+  })();
+  refreshFlight=flight;
+  try{return await flight.promise;}finally{if(refreshFlight===flight)refreshFlight=null;}
+}
+function rejectExpiredSession(candidate,error){
+  if(error?.sessionInvalid===true&&(session===candidate||rememberedSession===candidate)){saveSession(null);clearLegacySessions();}
 }
 async function validSession(){
   if(!session)return null;
   if(Number(session.expiresAt||0)>Math.floor(Date.now()/1000)+60)return session;
-  try{return await refresh();}catch(error){saveSession(null);throw error;}
+  const candidate=session;
+  try{return await refresh(candidate);}catch(error){rejectExpiredSession(candidate,error);throw error;}
 }
 async function bootstrap(){
   // Only an account explicitly activated during this page visit may bootstrap.
@@ -76,13 +146,15 @@ async function bootstrap(){
 async function resumeRememberedAccount(email){
   const account=rememberedAccount();
   if(!account.canResume||String(email||"").trim().toLowerCase()!==account.email.toLowerCase())throw new Error("Enter your password to log in to this account.");
-  session=rememberedSession;
-  const current=await validSession();
-  announce();return current;
+  const candidate=rememberedSession;
+  if(Number(candidate.expiresAt||0)>Math.floor(Date.now()/1000)+60){session=candidate;announce();return session;}
+  // Failed transport must not erase the remembered account or activate an
+  // unverified expired token as a successful login during this page visit.
+  try{return await refresh(candidate);}catch(error){rejectExpiredSession(candidate,error);throw error;}
 }
 async function signIn(email,password){
   const payload=await request("token?grant_type=password",{body:{email:String(email||"").trim(),password}}),next=normalizeSession(payload);
-  if(!next)throw new Error("Language Miner did not return an account session.");
+  if(!next)throw accountError('invalid_response');
   return saveSession(next);
 }
 async function signUp(displayName,email,password,legal={}){
@@ -226,5 +298,5 @@ async function deleteAccount(){
   clearRememberedAccount();return payload;
 }
 
-window.languageMinerCloudAuth=Object.freeze({enabled,getSession,saveSession,bootstrap,validSession,rememberedAccount,resumeRememberedAccount,clearRememberedAccount,signIn,signUp,resetPassword,updatePassword,updateUserMetadata,updateLegalConsent,recordLegalConsent,createPrivacyRequest,listPrivacyRequests,deleteAccount,signOut,adminStatus,adminRole,adminIdentity,releaseStatus,adminReleaseAction,ownerSearchAccounts,ownerListAdmins,ownerSetAdminAccess,ownerSetAlphaTesterAccess,ownerListAdminEvents,loadPlayerSave,savePlayerState,adminSearchPlayers,adminGetPlayerSave,adminUpdatePlayerSave,listParentTeacherLinks,requestStudentLink,respondStudentLink,removeStudentLink,loadLinkedLearnerProgress});
+window.languageMinerCloudAuth=Object.freeze({enabled,getSession,saveSession,bootstrap,validSession,rememberedAccount,resumeRememberedAccount,clearRememberedAccount,errorMessage:accountErrorMessage,signIn,signUp,resetPassword,updatePassword,updateUserMetadata,updateLegalConsent,recordLegalConsent,createPrivacyRequest,listPrivacyRequests,deleteAccount,signOut,adminStatus,adminRole,adminIdentity,releaseStatus,adminReleaseAction,ownerSearchAccounts,ownerListAdmins,ownerSetAdminAccess,ownerSetAlphaTesterAccess,ownerListAdminEvents,loadPlayerSave,savePlayerState,adminSearchPlayers,adminGetPlayerSave,adminUpdatePlayerSave,listParentTeacherLinks,requestStudentLink,respondStudentLink,removeStudentLink,loadLinkedLearnerProgress});
 })();
