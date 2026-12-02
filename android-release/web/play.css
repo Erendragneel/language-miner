@@ -1,0 +1,32 @@
+#authOverlay,#logoutBtn,.auth-install-entry,[data-language-miner-install],.install-app-btn,.v6-install-app,#v6InstallInstructions,
+#v6PatreonOverlay,.v6-coach-social,[data-menu-action="parent-teacher"],
+#openParentTeacherCenterBtn,#parentTeacherMenuBtn,
+.v6-discord-feedback,[data-adventure="family"],[data-adventure="logout"],[data-adventure="admin"] {display:none!important}
+.play-overlay {position:fixed;inset:0;z-index:100000;background:#101522ed;overflow:auto;padding:24px 16px;color:#f5f8ff;box-sizing:border-box}
+.play-overlay[hidden] {display:none!important}
+.play-card {max-width:580px;margin:5vh auto;background:#17263b;border:1px solid #56768e;border-radius:24px;padding:24px;box-shadow:0 20px 70px #0008}
+.play-card h1 {font-size:2rem;margin:8px 0 16px;color:#fff}
+.play-card p {line-height:1.55;color:#d2dfea}
+.play-card label {display:block;margin:14px 0;color:#edf8ff}
+.play-card input {display:block;width:100%;min-height:48px;margin-top:8px;box-sizing:border-box}
+.play-card button,.play-profile {display:block;width:100%;min-height:48px;margin:10px 0;white-space:normal}
+.play-eyebrow {color:#70f2c8;letter-spacing:.12em;font-weight:800;font-size:.75rem}
+.play-profile {text-align:left;background:#253f54;color:#fff;border:1px solid #547a92;border-radius:12px;padding:14px}
+.play-status {min-height:1.5em;line-height:1.5;color:#ffe29a}
+.play-toolbar {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:0 8px}
+.play-toolbar button {min-height:44px}
+.play-card a {color:#8df0db}
+.play-danger {border-color:#f4a0a0!important;color:#ffbbbb!important}
+html {overscroll-behavior:none}
+.play-membership {margin:18px 0;padding:16px;border:1px solid #56768e;border-radius:12px}
+.play-card button:disabled {opacity:.55;cursor:not-allowed}
+@media(max-width:700px){.play-toolbar{display:grid;grid-template-columns:1fr 1fr}.play-toolbar button{width:100%;white-space:normal}}
+.patreon-heart-video-overlay .patreon-tier-video-frame{aspect-ratio:1/1;max-width:640px;margin-inline:auto}
+.patreon-heart-video-overlay .patreon-tier-video-frame>video{object-fit:contain}
+body.play-review-demo {padding-top:var(--play-review-header,110px)}
+.play-reviewer-banner {position:fixed;inset:0 0 auto;z-index:120000;background:#143b36;color:#fff;padding:8px 12px;border-bottom:2px solid #8df0db;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;box-sizing:border-box}
+.play-reviewer-banner strong,.play-reviewer-banner span {line-height:1.4}
+.play-reviewer-banner span {font-size:.85rem}
+.play-reviewer-banner div {display:flex;gap:8px;margin-left:auto}
+.play-reviewer-banner button {min-height:44px;padding:8px 14px;white-space:normal}
+body.play-review-demo .play-overlay,body.play-review-demo .v5-overlay,body.play-review-demo #featureCenterOverlay,body.play-review-demo #arcadeOverlay,body.play-review-demo #gameMenuOverlay {top:var(--play-review-header,110px)}

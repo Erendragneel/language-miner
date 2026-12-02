@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "version": "android-safe-pictures-r1",
+  "createdAt": "2026-10-15T03:07:27.721Z",
+  "method": "Original authored standalone SVG, locally rendered to lossless WebP",
+  "costUsd": 0,
+  "imageGenerationCalls": 0,
+  "rasterInputs": 0,
+  "networkCalls": 0,
+  "websiteSourceChanged": false,
+  "wordsFormsAudioSaveIdsChanged": false,
+  "records": [
+    {
+      "id": 601,
+      "nativeKey": "灰皿",
+      "meaning": "ashtray",
+      "svg": "ashtray.svg",
+      "file": "vocab-0601.webp",
+      "originalSha256": "c6722f8ca268caa899f33ccaaf28b9b3ab4fdd8911875b0649132a8c62105dd2",
+      "alt": "An empty ceramic ashtray with four notches sits alone on a table.",
+      "question": "Which word names this empty notched tray?",
+      "note": "An object-only educational illustration; no smoking person or cigarette is shown.",
+      "svgSha256": "b014e33a149336a832f86e5bad0cd26e0f4c5902328fddb99e9845282e187519",
+      "sha256": "dd5b633871ac055646511687dd7dd7986ac62fb5a556c3f84a7b670a5eacc637",
+      "bytes": 36034,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "id": 918,
+      "nativeKey": "怖い",
+      "meaning": "scary, frightening",
+      "svg": "scary.svg",
+      "file": "vocab-0918.webp",
+      "originalSha256": "356f3a0394844cbe47b8dacab74502bf9106ed192f136ddd4a90e9af3424bc97",
+      "alt": "A mildly startled child notices a harmless house-plant shadow on the wall.",
+      "question": "Which word describes how the harmless shadow seems to the startled child?",
+      "note": "A mild imagined-fright example with an ordinary plant shadow; no ghost or injury is shown.",
+      "svgSha256": "49391f19d4f93465cd8c9f5516aa46cc35ecdd46f43904cec352efa1c3fd0178",
+      "sha256": "91b9c3c9eb72defee0292ea0a54d088666c3b00a59861b4c451e488cc7b96768",
+      "bytes": 41572,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "id": 956,
+      "nativeKey": "戦争",
+      "meaning": "war",
+      "svg": "war.svg",
+      "file": "vocab-0956.webp",
+      "originalSha256": "efcc00983815675b44a3da94f7edf7dab37d90cf01de08cc958d40aad8ae1da6",
+      "alt": "A history-book diagram shows two fictional territories with opposing flags and a disputed border.",
+      "question": "Which word names armed conflict discussed by this history-book diagram?",
+      "note": "A neutral symbolic history diagram; no fighting, weapons or injuries are depicted.",
+      "svgSha256": "5857f329a7a781dfbfcf716c4936c7d72171b8c090349cfb0887dbc46fd68cb9",
+      "sha256": "6321b35cdcb064567bf68417eb059019cfffe015361317f343a145947909519d",
+      "bytes": 41342,
+      "width": 1536,
+      "height": 1024
+    }
+  ]
+}

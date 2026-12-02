@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/streak_widget_root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:clipToOutline="true" android:background="@drawable/practice_streak_widget_background">
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+        android:src="@drawable/widget_mine_background" android:scaleType="centerCrop"
+        android:alpha="0.75" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/streak_widget_tint" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:src="@drawable/practice_streak_widget_background"
+        android:scaleType="fitXY" android:alpha="0.68" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="horizontal" android:gravity="center_vertical" android:padding="12dp">
+    <LinearLayout android:layout_width="0dp" android:layout_weight="0.55"
+        android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:id="@+id/streak_widget_label"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/streak_widget_label" android:textColor="#B9D7E8"
+            android:textSize="10sp" android:fontFamily="sans-serif-medium" android:maxLines="1" />
+        <TextView android:id="@+id/streak_widget_count"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/streak_widget_preview_count" android:textColor="#FFFFFF"
+            android:textSize="25sp" android:fontFamily="sans-serif-black" android:maxLines="1"
+            android:ellipsize="end" />
+        <TextView android:id="@+id/streak_widget_message"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/streak_widget_preview_message" android:textColor="#E7F5FC"
+            android:textSize="12sp" android:maxLines="2" android:ellipsize="end" />
+    </LinearLayout>
+    <ImageView android:id="@+id/streak_widget_mascot"
+        android:layout_width="0dp" android:layout_weight="0.45" android:layout_height="match_parent"
+        android:layout_marginStart="4dp" android:scaleType="fitCenter"
+        android:contentDescription="@string/streak_widget_mascot_description"
+        android:src="@drawable/widget_daily_golem_ready" />
+    </LinearLayout>
+</FrameLayout>

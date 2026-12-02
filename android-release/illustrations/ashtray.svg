@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024">
+  <title>An empty ceramic dish with four notches in its rim</title>
+  <defs><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#e7f0f1"/><stop offset="1" stop-color="#c9dadd"/></linearGradient><linearGradient id="side" x2="0" y2="1"><stop stop-color="#d4dde0"/><stop offset="1" stop-color="#7d939d"/></linearGradient><radialGradient id="well"><stop stop-color="#b5c7cf"/><stop offset="1" stop-color="#6e8590"/></radialGradient></defs>
+  <rect width="1536" height="1024" fill="url(#wall)"/>
+  <path d="M0 632H1536V1024H0Z" fill="#d9c6a6"/>
+  <path d="M0 798H1536M0 930H1536" stroke="#c0ad8f" stroke-width="6" opacity=".4"/>
+  <ellipse cx="773" cy="789" rx="427" ry="104" fill="#506874" opacity=".16"/>
+  <path d="M348 535C354 412 1169 412 1188 535V690C1188 795 348 795 348 690Z" fill="url(#side)" stroke="#526d7b" stroke-width="13"/>
+  <ellipse cx="768" cy="535" rx="420" ry="174" fill="#edf4f4" stroke="#526d7b" stroke-width="13"/>
+  <ellipse cx="768" cy="551" rx="319" ry="111" fill="url(#well)" stroke="#8399a3" stroke-width="12"/>
+  <ellipse cx="768" cy="571" rx="261" ry="73" fill="#c4d3d8"/>
+  <path d="M724 366V407Q768 440 812 407V366M348 514H399Q429 537 399 563H348M1188 514H1137Q1107 537 1137 563H1188M724 702V661Q768 628 812 661V702" fill="#c5d4d9" stroke="#657f8d" stroke-width="13" stroke-linejoin="round"/>
+  <path d="M455 470Q529 424 660 419M403 674Q442 711 548 728" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" opacity=".66"/>
+</svg>

@@ -1,0 +1,9 @@
+Language Miner original Android picture illustrations — October 15, 2026
+
+ashtray.svg, scary.svg and war.svg contain original SVG geometry authored for
+this project. They may be included, modified and distributed with Language
+Miner. No raster, model, website image, font, reference picture or generated
+image is used as an input. Local Sharp/librsvg renders the authored SVG to WebP;
+the source files use no network resources. Existing lesson forms, recordings,
+meaning definitions and save IDs are preserved. These are neutral educational
+illustrations; this source record is not an IARC or Google Play approval.

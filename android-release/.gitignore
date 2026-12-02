@@ -1,0 +1,16 @@
+.gradle/
+.tools/
+**/build/
+local.properties
+signing.properties
+*.jks
+*.keystore
+generated/
+artifacts/
+.env
+.env.*
+node_modules/
+*.apk
+*.aab
+*.log
+*.hprof

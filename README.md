@@ -1,8 +1,10 @@
-# Language Miner v6.4.310
+# Language Miner v6.4.311
 
-Current web update: [clearer account-connection failures and safer password recovery](RELEASE-NOTES-v6.4.310.md). The backend must be reachable before sign-in or reset email requests can succeed.
+Current GitHub package: [10-word portions and resizable Daily Golem widgets](RELEASE-NOTES-v6.4.311.md). The package includes the complete [Android widget project](android-release/README.md), approved artwork, and Compact (2×2), Wide (4×2), and Large (4×3) layouts.
 
-Previous learning update: [10-word portions and the Android streak widget](RELEASE-NOTES-v6.4.309.md). The approved Daily Mini Golem style has Compact, Wide and Large widget choices. The Android candidate compiles and passes lint; its APK still needs a signing identity compatible with the existing phone installation. No phone update has been installed.
+[Download the GitHub package](https://github.com/Erendragneel/language-miner/releases/tag/v6.4.311) · [Package update instructions](GITHUB-PACKAGE-UPDATE.md) · [Play the current web game](https://erendragneel.github.io/language-miner/)
+
+Also included: [clearer account-connection failures and safer password recovery](RELEASE-NOTES-v6.4.310.md), plus the [10-word learning and streak implementation](RELEASE-NOTES-v6.4.309.md).
 
 Previous release: [The first heart reward reel uses detailed game artwork](RELEASE-NOTES-v6.4.308.md).
 

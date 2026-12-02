@@ -7,3 +7,5 @@ Password recovery requires the authentication module to be available. An accepte
 The account backend's configured hostname was confirmed unavailable through independent DNS resolvers. This release improves client behavior; it does not restore or replace the Supabase project. Project status and restoration require the owner's Supabase access. No account deletion was established, and no real player password or live reset request was used for testing.
 
 The repaired authentication scripts and matching cache version are shipped together for the installed website. The existing 10-word courses remain included. The separately built native Android widget candidate remains at its frozen 6.4.309 source and is still awaiting compatible APK signing.
+
+The [6.4.311 GitHub package](RELEASE-NOTES-v6.4.311.md) supersedes that historical native-source status: it includes the portable Android project and approved widget artwork directly in the repository.

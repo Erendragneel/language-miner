@@ -1,0 +1,54 @@
+plugins { id 'com.android.application' }
+
+def signingReady = System.getenv('LM_UPLOAD_KEYSTORE') && System.getenv('LM_UPLOAD_STORE_PASSWORD') && System.getenv('LM_UPLOAD_KEY_PASSWORD')
+def verificationUrl = providers.gradleProperty('playVerificationUrl').getOrElse('')
+// Explicit preview suffix is retained for local verification builds.
+def streakWidgetPreview = providers.gradleProperty('streakWidgetPreview').getOrElse('false') == 'true'
+android {
+    namespace 'io.github.erendragneel.languageminer'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.erendragneel.languageminer'
+        minSdk 26
+        targetSdk 36
+        versionCode 20
+        versionName '6.4.311-play.20'
+        if (streakWidgetPreview) {
+            versionCode 20
+            versionName '6.4.311-play.20-preview'
+        }
+        if (verificationUrl && !(verificationUrl ==~ /https:\/\/[A-Za-z0-9.-]+(?::443)?\/[A-Za-z0-9\/_-]*/)) throw new GradleException('playVerificationUrl must be an HTTPS endpoint without credentials or query parameters')
+        buildConfigField 'String', 'PLAY_VERIFICATION_URL', '"' + verificationUrl + '"'
+    }
+    signingConfigs {
+        if (signingReady) {
+            upload {
+                storeFile file(System.getenv('LM_UPLOAD_KEYSTORE'))
+                storePassword System.getenv('LM_UPLOAD_STORE_PASSWORD')
+                keyAlias System.getenv('LM_UPLOAD_KEY_ALIAS') ?: 'language-miner-upload'
+                keyPassword System.getenv('LM_UPLOAD_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (signingReady) signingConfig signingConfigs.upload
+            minifyEnabled false
+        }
+        debug { applicationIdSuffix '.debug' }
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDirs = ['../generated/base-assets']
+    // The free release cannot access the network, including permissions added by libraries.
+    // A future configured verifier selects the ordinary online manifest instead.
+    sourceSets.release.manifest.srcFile(verificationUrl ? 'src/online/AndroidManifest.xml' : 'src/offline/AndroidManifest.xml')
+    assetPacks = [':learningmedia']
+    lint { abortOnError true; checkReleaseBuilds true }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.14.0'; implementation 'androidx.activity:activity:1.10.1'; implementation 'com.android.billingclient:billing:9.1.0' }
+
+tasks.register('requireUploadSigning') {
+    doLast { if (!signingReady) throw new GradleException('Upload signing missing. Run build-release.ps1 or set LM_UPLOAD_* environment variables. Never upload a debug build.') }
+}
+tasks.configureEach { if (name == 'bundleRelease') dependsOn 'requireUploadSigning' }

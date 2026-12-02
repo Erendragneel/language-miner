@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024">
+  <title>A neutral history-book diagram of conflict between two fictional territories</title>
+  <defs><linearGradient id="desk" x2="0" y2="1"><stop stop-color="#e4eced"/><stop offset="1" stop-color="#c3d4d6"/></linearGradient></defs>
+  <rect width="1536" height="1024" fill="url(#desk)"/>
+  <ellipse cx="764" cy="843" rx="606" ry="77" fill="#6b838a" opacity=".17"/>
+  <path d="M175 274Q473 191 765 282Q1041 189 1362 274V829Q1046 752 765 858Q473 755 175 829Z" fill="#53727c" stroke="#48666e" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M195 252Q474 173 766 262Q1059 171 1342 252V800Q1047 716 766 821Q473 714 195 800Z" fill="#fff7df" stroke="#b9aa83" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M766 264V820" stroke="#c8b996" stroke-width="12"/>
+  <path d="M275 426 411 338 576 368 688 500 659 644 478 696 303 618Z" fill="#83b9bf" stroke="#527e89" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M847 498 956 367 1119 339 1259 429 1238 618 1067 697 878 646Z" fill="#e7bc79" stroke="#a68d62" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M722 341 704 408 750 479 719 545 748 616 714 685 735 733" fill="none" stroke="#bb8d85" stroke-width="10" stroke-dasharray="19 14"/>
+  <path d="M458 411V618M1079 411V619" stroke="#69838b" stroke-width="15" stroke-linecap="round"/>
+  <path d="M466 412H631L607 453 630 493H466Z" fill="#6c92bd" stroke="#496989" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="533" cy="452" r="22" fill="#e8f0ed"/>
+  <path d="M1087 412H1251L1228 453 1250 493H1087Z" fill="#c89562" stroke="#9c724e" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M1153 430 1132 473H1175Z" fill="#fff1d3"/>
+  <path d="M584 570H684M946 570H844" fill="none" stroke="#889092" stroke-width="16" stroke-linecap="round"/>
+  <path d="M675 548 711 570 675 592M853 548 817 570 853 592" fill="#889092"/>
+  <path d="M251 742H552M880 743H1208M257 291Q484 253 682 296M855 297Q1080 253 1271 291" fill="none" stroke="#d2c6aa" stroke-width="10" stroke-linecap="round"/>
+  <path d="M770 821 802 862 820 817" fill="#b07867"/>
+</svg>

@@ -1,0 +1,6 @@
+plugins { id 'com.android.asset-pack' }
+assetPack {
+    packName = 'learningmedia'
+    dynamicDelivery { deliveryType = 'install-time' }
+}
+// stage-game.cjs writes only media into this directory. Runtime code stays in base.

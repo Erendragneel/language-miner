@@ -1,0 +1,50 @@
+[
+  {
+    "tier": 1,
+    "durationSeconds": 30,
+    "narrationSeconds": 28.608,
+    "voice": "en-US-JennyNeural",
+    "visuals": "Original programmatically drawn typography and animation",
+    "websiteMediaChanged": false,
+    "mp4Sha256": "59083970c5e4ec180d7009d0b4c1f98e4f5a35a4b4df9edfbf3bdd6e4c9a711d",
+    "jpgSha256": "a98906d78bd2bab31bbb39d06eea8299ce1f69e3affb0425b8679601b8c3a5bd",
+    "provider": "Microsoft Azure Speech",
+    "resourceSku": "S0",
+    "azureManifestSha256": "066e90182556bc4a5c9d3b085f5c5c65b67954f09a4cbd5d3dd38c004007cc4c",
+    "azureLedgerSha256": "3f59be6ecc679ccd1801af67788ad800b49b8a7703ead405c65411c78043f719",
+    "narrationSha256": "8d12364439acfd8cb44d5201bc0c3fefdc3bda546c7413d2387727fab12ad960",
+    "nativePronunciationCertified": false
+  },
+  {
+    "tier": 2,
+    "durationSeconds": 28,
+    "narrationSeconds": 27.0,
+    "voice": "en-US-JennyNeural",
+    "visuals": "Original programmatically drawn typography and animation",
+    "websiteMediaChanged": false,
+    "mp4Sha256": "5fe17f0ff4e26d67e981354da6ae0f324bfc0b804c655ce192ef411b0d82700b",
+    "jpgSha256": "f25bcd41a3c55499d767f3d7ac718122090088bb0deac880e530a8abf3d8c147",
+    "provider": "Microsoft Azure Speech",
+    "resourceSku": "S0",
+    "azureManifestSha256": "066e90182556bc4a5c9d3b085f5c5c65b67954f09a4cbd5d3dd38c004007cc4c",
+    "azureLedgerSha256": "3f59be6ecc679ccd1801af67788ad800b49b8a7703ead405c65411c78043f719",
+    "narrationSha256": "c0faf292403e5fd88d917cc194d715994dff647dc727a8a8a5bad3030f5c82c8",
+    "nativePronunciationCertified": false
+  },
+  {
+    "tier": 3,
+    "durationSeconds": 29,
+    "narrationSeconds": 28.464,
+    "voice": "en-US-JennyNeural",
+    "visuals": "Original programmatically drawn typography and animation",
+    "websiteMediaChanged": false,
+    "mp4Sha256": "ae9e7f157c32a7328438c69790275632f91280f47e8bb315fd782fb0d6a26e9d",
+    "jpgSha256": "dc9784d9decb9bd6c96d4de24a730f0eb9a193486e8a66da116d5a0c4dcea509",
+    "provider": "Microsoft Azure Speech",
+    "resourceSku": "S0",
+    "azureManifestSha256": "066e90182556bc4a5c9d3b085f5c5c65b67954f09a4cbd5d3dd38c004007cc4c",
+    "azureLedgerSha256": "3f59be6ecc679ccd1801af67788ad800b49b8a7703ead405c65411c78043f719",
+    "narrationSha256": "e36ce8be33f4fda2fc8afb9026e59d53f23d14974ba8d5732e65b3f11936f9cc",
+    "nativePronunciationCertified": false
+  }
+]

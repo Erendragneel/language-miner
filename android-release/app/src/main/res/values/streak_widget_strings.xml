@@ -1,0 +1,25 @@
+<resources>
+    <string name="streak_widget_name">Daily Golem · Wide</string>
+    <string name="streak_widget_compact_name">Daily Golem · Compact</string>
+    <string name="streak_widget_large_name">Daily Golem · Large</string>
+    <string name="streak_widget_description">Your Daily Mini Golem shows your practice streak. Resize to fit your home screen, or tap to open Language Miner.</string>
+    <string name="streak_widget_label">LANGUAGE MINER</string>
+    <string name="streak_widget_preview_count">5 days</string>
+    <string name="streak_widget_preview_message">Your next tiny victory awaits!</string>
+    <string name="streak_widget_mascot_description">Language Miner’s detailed Daily Mini Golem companion</string>
+    <string name="streak_widget_start">Let’s dig!</string>
+    <plurals name="streak_widget_days"><item quantity="one">%d day</item><item quantity="other">%d days</item></plurals>
+    <string name="streak_widget_setup_message">Open the game and choose a player.</string>
+    <string name="streak_widget_start_message">Ten words. Your golem is ready.</string>
+    <string name="streak_widget_ready_message">A little practice keeps it glowing!</string>
+    <string name="streak_widget_secured_message">Today is in the bag. Nice digging!</string>
+    <string name="streak_widget_milestone_message">Streak party! Your golem is glowing.</string>
+    <string name="streak_widget_comeback_message">A fresh start is one lesson away.</string>
+    <string name="streak_widget_compact_setup">Choose a player</string>
+    <string name="streak_widget_compact_start">Ready to dig?</string>
+    <string name="streak_widget_compact_ready">Practice today</string>
+    <string name="streak_widget_compact_secured">Today secured!</string>
+    <string name="streak_widget_compact_milestone">Streak party!</string>
+    <string name="streak_widget_compact_comeback">Fresh start?</string>
+    <string name="streak_widget_accessibility">Language Miner daily practice streak. %1$s. %2$s. Tap to open the game.</string>
+</resources>

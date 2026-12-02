@@ -1,13 +1,19 @@
-# Language Miner 6.4.309 — 10-word portions and Android widget candidate
+# Language Miner 6.4.309 — 10-word portions and Daily Golem widgets
 
-Vocabulary lessons now contain up to **10 words** in Japanese and the shared language courses. Existing word mastery stays attached to the same words. Saved lesson positions, previously accessible words, and earned review passes migrate to the smaller portions. Historical review records are retained; timing records for differently sized reviews are archived rather than presented as comparable new records. Review quizzes and Guardian tests keep their existing lengths.
+Vocabulary lessons contain up to **10 words** in Japanese and the shared language courses. Existing mastery stays attached to the same words. Saved lesson positions, previously accessible words and earned review passes migrate to the smaller portions. Historical review records are retained; timing records for differently sized reviews are archived. Review quizzes and Guardian tests keep their existing lengths.
 
-The Android home-screen streak widget has a new native implementation in the workspace's `work/github-release/android-release` project. It reads saved practice dates through `android-streak-widget.js`, changes its expression for practice reminders, secured streaks, milestones and returning players, and opens the game when tapped. Counts follow local calendar dates. The widget handles day changes while the game is closed, subject to Android scheduling delays.
+The GitHub package now includes the complete [Android widget project](android-release/README.md), rather than only the web-to-native streak adapter. Its three widget choices are:
 
-Only an opaque player identifier and practice dates enter the native widget's private storage. Preview/demo play cannot change the real widget; explicit logout and device erasure clear its snapshot. Viewing the home-screen widget and synchronizing its saved dates do not grant practice credit; existing in-game study tracking is unchanged.
+- **Compact — 2×2:** a square layout with the golem beneath the streak count.
+- **Wide — 4×2:** a horizontal rectangle with the count beside the character.
+- **Large — 4×3:** a larger panel with more room for the artwork and message.
 
-The approved Daily Mini Golem artwork uses detailed gray stone, antique gold trim, cyan crystals and a prismatic celebration. Three generated transparent poses cover a wave, celebration and sleepy welcome-back. Compact (2×2), Wide (4×2) and Large (4×3) widget-picker entries share the same saved streak and adapt their layout when resized. Preview imagery is a design concept, not a screenshot of an installed widget. No app or widget has been installed or published.
+Each widget adapts when resized and shares the active player's saved streak. The approved Daily Mini Golem artwork has detailed stone, gold trim, glowing cyan crystals and a prismatic celebration. Three transparent poses show a wave, celebration and sleepy welcome-back. Native text remains separate from the artwork so the displayed count stays current and accessible.
 
-Web verification covers all 17 vocabulary inventories, old 50/25-word saves, selected word offsets, mastery retention, lesson access, reward claims, review decks, native bridge isolation, and release/cache identity. Native source/manifest contracts and XML have been checked. The 29 JVM calendar/layout cases and actual Android release compilation/lint now pass with restored task-local tools. A full offline APK candidate is prepared separately; signing compatibility and physical phone installation remain pending.
+The streak adapter passes an opaque player identifier and saved practice dates to private native storage. Preview/demo sessions are isolated; explicit logout and device erasure clear the widget snapshot. Viewing the widget and synchronizing saved dates do not grant practice credit. Existing in-game study tracking is unchanged.
 
-Native development notes and preview staging instructions: `work/github-release/android-release/PRACTICE-STREAK-WIDGET.md` in this workspace. The approved Android release receipt and existing signed bundles remain unchanged.
+The native project contains its Java implementation, layouts, widget-picker metadata, artwork, Gradle wrapper, Android adapters, notices and portable staging scripts. It uses the surrounding game checkout as its web source. Complete offline builds use the companion [audio repository](https://github.com/Erendragneel/language-miner-audio) for pronunciation and story recordings.
+
+Verification covers all 17 vocabulary inventories, 50/25-word save migration, retained mastery/access/reward claims, native bridge isolation and phone-width lesson flows. The implementation passed 29 JVM calendar/layout cases, Android compilation/lint, the Android-staged checks and eight learning regression suites. The downloadable GitHub source package is checked separately for its complete file list and SHA-256 checksum.
+
+See [GitHub package instructions](GITHUB-PACKAGE-UPDATE.md), [phone setup](PHONE-APK-UPDATE.md), and the [widget implementation](android-release/README.md).

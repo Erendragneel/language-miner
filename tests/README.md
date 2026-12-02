@@ -1,6 +1,6 @@
 For account outages and password recovery, run `node tests/cloud-auth-recovery.test.cjs`, `node tests/auth-recovery-ui.test.cjs`, and `node tests/manual-login.test.cjs`. Run `node tests/auth-outage-browser.test.cjs` for the rendered phone UI; it starts its own local server, mocks every cloud request, and uses disposable accounts. Set `PLAYWRIGHT_MODULE` to an installed Playwright package when needed. No live login or reset email is sent.
 
-For 10-word portions and safe migration of existing progress, run `node tests/vocabulary-portions.test.cjs`. For the Android streak bridge, run `node tests/android-streak-widget.test.cjs`. Native widget checks live in `../github-release/android-release/scripts/test-practice-streak-widget.cjs --source-only`.
+For 10-word portions and safe migration of existing progress, run `node tests/vocabulary-portions.test.cjs`. For the Android streak bridge, run `node tests/android-streak-widget.test.cjs`. Native widget checks live in `android-release/scripts/test-practice-streak-widget.cjs --source-only`.
 
 # Daily Mini Golem checks
 

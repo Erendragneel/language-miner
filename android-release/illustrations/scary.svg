@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024">
+  <title>A mildly startled child notices the harmless shadow of a house plant</title>
+  <defs><linearGradient id="room" x2="0" y2="1"><stop stop-color="#e7eef9"/><stop offset="1" stop-color="#bccfe5"/></linearGradient></defs>
+  <rect width="1536" height="1024" fill="url(#room)"/>
+  <path d="M0 834H1536V1024H0Z" fill="#dfc8ac"/>
+  <path d="M816 834V404M816 552Q737 439 671 457Q691 542 816 582M815 542Q906 408 988 416Q968 511 815 593M816 655Q688 539 633 556Q651 649 816 704M816 665Q935 548 1023 562Q1001 671 816 729" fill="none" stroke="#8b9fbe" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" opacity=".62"/>
+  <rect x="1068" y="611" width="398" height="31" rx="14" fill="#a1795e"/>
+  <path d="M1110 642V854M1421 642V854" stroke="#9b765e" stroke-width="25"/>
+  <path d="M1133 602 1154 705H1277L1298 602Z" fill="#bf8668" stroke="#866550" stroke-width="8"/>
+  <path d="M1215 608V370M1214 476Q1125 400 1096 426Q1111 491 1214 518M1215 432Q1292 333 1344 363Q1327 429 1215 472M1213 557Q1270 460 1328 482Q1310 558 1213 586" fill="none" stroke="#598b68" stroke-width="24" stroke-linecap="round"/>
+  <path d="M1424 608V467M1365 469H1490L1459 348H1396Z" fill="#f5cf86" stroke="#a38659" stroke-width="11" stroke-linejoin="round"/>
+  <path d="M1265 742Q936 535 673 563" fill="none" stroke="#f7e7b2" stroke-width="10" stroke-dasharray="17 22" opacity=".6"/>
+  <ellipse cx="371" cy="895" rx="231" ry="52" fill="#6f8199" opacity=".17"/>
+  <path d="M226 846V633Q282 574 390 583Q499 588 547 654V869Z" fill="#6e9bd0" stroke="#496986" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M269 851V949M451 851V949" stroke="#455d7a" stroke-width="69"/>
+  <path d="M273 952H186M451 952H540" stroke="#426775" stroke-width="36" stroke-linecap="round"/>
+  <path d="M344 578V531H424V578" fill="#d9a176" stroke="#9f7558" stroke-width="9"/>
+  <ellipse cx="390" cy="417" rx="151" ry="163" fill="#e6b88c" stroke="#9f7558" stroke-width="10"/>
+  <path d="M235 401Q198 287 267 234Q367 188 455 226Q548 253 540 362L514 402Q494 294 436 290Q354 357 265 321Z" fill="#684a39"/>
+  <path d="M293 379Q319 356 347 369M422 367Q449 342 479 366" fill="none" stroke="#684a39" stroke-width="14" stroke-linecap="round"/>
+  <ellipse cx="325" cy="411" rx="20" ry="25" fill="#fff8e8"/><ellipse cx="448" cy="406" rx="20" ry="25" fill="#fff8e8"/>
+  <ellipse cx="334" cy="412" rx="11" ry="16" fill="#514e4c"/><ellipse cx="457" cy="407" rx="11" ry="16" fill="#514e4c"/>
+  <path d="M371 441 383 456 399 454" fill="none" stroke="#b78260" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="398" cy="499" rx="21" ry="14" fill="#b5836b"/>
+  <path d="M270 668 286 552M502 673 488 540" fill="none" stroke="#e6b88c" stroke-width="45" stroke-linecap="round"/>
+  <path d="M272 564 258 525M287 559 284 514M303 568 309 526M473 551 461 511M488 548 486 500M503 554 513 516" fill="none" stroke="#e6b88c" stroke-width="18" stroke-linecap="round"/>
+  <path d="M552 327 585 298M567 361 606 355" stroke="#8f9cbb" stroke-width="12" stroke-linecap="round"/>
+</svg>
